@@ -27,7 +27,7 @@ internal static class Snapshots
         var window = host.AsWindow!;
         await Task.Delay(300);
         Log.WriteLine($"Window: open {window.IsInView}, panel closed {!host.Panel.IsOpen}, title bar {window.WindowStyle}, can resize {window.ResizeMode}, on top {window.Topmost}");
-        foreach (var theme in Theme.BuiltIn)
+        foreach (var theme in Themes.Offered)
         {
             host.Settings.ThemeId = theme.Id;
             host.Apply();
@@ -344,7 +344,7 @@ internal static class Snapshots
             host.TogglePanel();
             await Task.Delay(300);
             Replies.Link(typing.Notice, "https://example.com/chat", host.Settings);
-            host.Settings.Modes.First(m => m.Id == "study").AllowedPeople = ["Mum", "Karl", "Jake"];
+            host.Settings.Modes.First(m => m.Id == "study").AllowedPeople = ["Mum", "Karl", "Anish"];
             host.SetMode("study");
             host.ShowPanel();
             await Task.Delay(300);
@@ -363,16 +363,48 @@ internal static class Snapshots
             Picture(host.Panel, "panel-by-time");
             var times = host.PanelVm.Groups[^1].Cards.Select(c => c.Notice.Time).ToList();
             Log.WriteLine($"By time: urgent first {host.PanelVm.Groups[0].App == PanelVm.UrgentName}, all shown {host.PanelVm.Groups.Sum(g => g.Cards.Count) == host.Center.Visible.Count}, newest first {times.SequenceEqual(times.OrderDescending())}");
+            // Instagram group chats: open, folded, a new message while folded, and switched off.
             host.SetOrder(PanelOrder.ByApp);
+            var folded = host.Settings.CollapsedApps.ToList();
+            foreach (var f in folded) host.SetCollapsed(f, false);
+            Notice InGroup(int i) => new() { Key = $"group-{i}", SourceApp = NoticeParser.IPhone, App = "Instagram", Title = i % 2 == 0 ? "Eli" : "Anish", Subtitle = "Road Trip 🚗", Text = $"made-up message {i}", Time = DateTimeOffset.Now, IsBacklog = true };
+            for (var i = 0; i < 3; i++) host.Center.Add(InGroup(i));
+            GroupVm Insta() => host.PanelVm.Groups.First(g => g.App == "Instagram");
+            ChatVm Trip() => Insta().Rows.OfType<ChatVm>().First(c => c.Name.StartsWith("Road"));
+            await Task.Delay(300);
+            Picture(host.Panel, "groupchat-open");
+            var openRows = Insta().Rows.Count;
+            host.SetChatCollapsed(Trip().Name, true);
+            host.Center.Add(InGroup(3));
+            await Task.Delay(300);
+            Picture(host.Panel, "groupchat-folded");
+            Log.WriteLine($"Group chat: folding hides 3 rows {openRows - Insta().Rows.Count == 3}, still folded with 4 {Trip() is { IsCollapsed: true, Cards.Count: 4 }}, none lost {Insta().Cards.Count == host.Center.Visible.Count(n => n.App == "Instagram" && !host.Center.IsUrgent(n) && !host.Center.IsPinned(n))}");
+            host.SetOrder(PanelOrder.ByTime);
+            await Task.Delay(300);
+            Picture(host.Panel, "groupchat-by-time");
+            host.SetOrder(PanelOrder.ByApp);
+            host.SetChatCollapsed(Trip().Name, false);
+            var answered = Trip().Cards[^1];
+            answered.IsReplying = true;
+            var place = Insta().Rows.ToList();
+            host.Center.Add(InGroup(4));
+            Log.WriteLine($"Group chat: answering isn't disturbed {place.SequenceEqual(Insta().Rows.Where(place.Contains))}");
+            answered.IsReplying = false;
+            host.Settings.FoldGroupChats = false;
+            host.Apply();
+            Log.WriteLine($"Group chat: switched off lists every card {Insta().Rows.SequenceEqual(Insta().Cards)}");
+            host.Settings.FoldGroupChats = true;
+            host.Dismiss(host.Center.Visible.Where(n => n.Key.StartsWith("group-")).ToList());
+            foreach (var f in folded) host.SetCollapsed(f, true);
             Log.WriteLine($"Back by app: {host.PanelVm.Groups.Count} groups, still collapsed {host.PanelVm.Groups.Count(g => g.IsCollapsed)}");
             host.TogglePanel();
 
-            var editor = new RuleEditor(host, FilterRule.ForSender(host.Center.All.First(n => n.Title == "Weekend Plans")));
+            var editor = new RuleEditor(host, FilterRule.ForSender(host.Center.All.First(n => n.Title == "Weekend plans with Negative Dogs")));
             Native.ShowQuietly(editor);
             await Task.Delay(200);
             Picture(editor, "rule");
             editor.Close();
-            host.Settings.Rules.Add(new FilterRule { Value = "Jake", Chat = "Weekend Plans" });
+            host.Settings.Rules.Add(new FilterRule { Value = "Anish", Chat = "Weekend plans with Negative Dogs" });
             host.Apply();
 
             var settings = new SettingsWindow(host);
@@ -503,8 +535,8 @@ internal static class Snapshots
                 host.Banners.Pop(new() { Key = Guid.NewGuid().ToString("N"), SourceApp = "Phone Link", App = app, Title = title, Subtitle = group, Text = text, Time = DateTimeOffset.Now, IsDemo = true });
             Pop("Messages", "Dad", "Call me when you get a minute");
             await Take("1-one");
-            Pop("Instagram", "Weekend Plans", "Jake: who's driving on Saturday?");
-            Pop("Discord", "Maya (#general, Game Night)", "anyone on tonight? need one more 🎮");
+            Pop("Instagram", "Weekend plans with Negative Dogs", "Anish: who's driving on Saturday?");
+            Pop("Discord", "Eli (#general, Game Night)", "anyone on tonight? need one more 🎮");
             Pop("Gmail", "Your parcel is on its way", "Estimated delivery: tomorrow before 1pm");
             await Take("2-many");
             Log.WriteLine($"{style}: the newest is kept: {host.Banners.Newest?.App == "Gmail"}");
@@ -514,7 +546,7 @@ internal static class Snapshots
             await Take("2b-compact");
             host.Settings.PopUpLook = CardLook.Standard;
             (host.Banners as PillWindow)?.TestPoint(true);
-            (host.Banners as DockWindow)?.Open("Weekend Plans");
+            (host.Banners as DockWindow)?.Open("Weekend plans with Negative Dogs");
             (host.Banners as GlowWindow)?.OpenTab(host.Banners.Cards[1]);
             await Take("3-pointed");
             var card = host.Banners.TestReply();
@@ -523,7 +555,7 @@ internal static class Snapshots
             card.IsReplying = false;
             host.Banners.Clear();
             (host.Banners as PillWindow)?.TestPoint(false);
-            Pop("Instagram", "Weekend Plans", "Jake: also bring snacks 🍕");
+            Pop("Instagram", "Weekend plans with Negative Dogs", "Anish: also bring snacks 🍕");
             await Take("5-urgent");
             host.Banners.Clear();
             host.PanelVm.Problem = "iPhone out of range. Reconnecting…";
@@ -548,13 +580,94 @@ internal static class Snapshots
         Log.WriteLine($"Kill feed key twice: muted {host.Mute.IsMuted}, panel closed {!host.Panel.IsOpen}");
     }
 
+    /// <summary>A picture theme on a tall, a middling and a low screen.</summary>
+    private static async Task HeroAsync(AppHost host, Theme theme, MusicVm song, Action<Control, string> picture)
+    {
+        var panel = host.Panel;
+        var (width, tall) = ((int)panel.ActualWidth, (int)panel.ActualHeight);
+        host.PanelVm.Weather = new(new("⛅", "Partly cloudy", 23, 16, 26, 20, "°C"), "London, England, United Kingdom");
+        host.PanelVm.ShowMusic([song]);
+        foreach (var height in new[] { 1132, 760, 560 })
+        {
+            Native.Place(panel, Native.FarAway, 0, width, height);
+            await Task.Delay(350);
+            picture(panel, $"{theme.Id}-high-{height}");
+            var buttons = panel.Hero.Buttons;
+            var small = buttons.Where(b => b.ActualWidth < 40 || b.ActualHeight < 40).Select(b => System.Windows.Automation.AutomationProperties.GetName(b) + $" {b.ActualWidth:0}x{b.ActualHeight:0}").ToList();
+            if (height == 1132)
+            {
+                // The highlight of the Tab key, and that a click anywhere takes it away.
+                var all = panel.Hero.Buttons;
+                foreach (var b in all) KeyFocus.SetShown(b, true);
+                await Task.Delay(80);
+                picture(panel, $"{theme.Id}-keys");
+                foreach (var b in all) b.ClearValue(KeyFocus.ShownProperty);
+                KeyFocus.Show(all[^1]);
+                var on = KeyFocus.GetShown(all[^1]) && KeyFocus.GetWithin(panel);
+                panel.RaiseEvent(new System.Windows.Input.MouseButtonEventArgs(System.Windows.Input.Mouse.PrimaryDevice, 0, System.Windows.Input.MouseButton.Left) { RoutedEvent = System.Windows.Input.Mouse.PreviewMouseDownEvent });
+                if (!on || KeyFocus.GetShown(all[^1]) || KeyFocus.GetWithin(panel)) Log.WriteLine($"error: {theme.Id}: the highlight stays after a click elsewhere");
+                else Log.WriteLine($"Highlight {theme.Id}: gone after a click elsewhere");
+            }
+            if (height == 1132) await HoverAsync(host, theme, picture);
+            Log.WriteLine($"Picture theme {theme.Id}, {height} high: picture {panel.Hero.IsVisible}, order {string.Join(", ", buttons.Select(b => System.Windows.Automation.AutomationProperties.GetName(b)))}; too small: {(small.Count == 0 ? "none" : string.Join(", ", small))}");
+        }
+        Native.Place(panel, Native.FarAway, 0, width, tall);
+        host.PanelVm.Weather = null;
+        host.PanelVm.ShowMusic([]);
+        await Task.Delay(200);
+    }
+
+    /// <summary>As if the mouse were on a card, many messages with long ones among them, none at all, and a narrow panel.</summary>
+    private static async Task HoverAsync(AppHost host, Theme theme, Action<Control, string> picture)
+    {
+        var panel = host.Panel;
+        var (width, tall) = ((int)panel.ActualWidth, (int)panel.ActualHeight);
+        foreach (var which in new[] { 1, 4 })
+        {
+            if (!panel.TestPoint(which, true)) Log.WriteLine($"error: {theme.Id} has no card {which} to point at");
+            await Task.Delay(200);
+            picture(panel, $"{theme.Id}-hover-{which}");
+            panel.TestPoint(which, false);
+        }
+        for (var i = 0; i < 24; i++)
+            host.Center.Add(new() { Key = $"many-{theme.Id}-{i}", SourceApp = NoticeParser.IPhone, App = i % 3 == 0 ? "Instagram" : "WhatsApp", Title = i == 0 ? "Somebody With A Really Very Long Name Indeed" : "Eli",
+                Text = i == 0 ? string.Join(" ", Enumerable.Repeat("a long made-up message", 14)) : $"made-up message {i}", Time = DateTimeOffset.Now.AddMinutes(1), IsBacklog = true });
+        await Task.Delay(400);
+        picture(panel, $"{theme.Id}-many");
+        panel.Reach = 420;
+        await Task.Delay(200);
+        picture(panel, $"{theme.Id}-many-scrolled");
+        panel.Reach = 0;
+        Native.Place(panel, Native.FarAway, 0, 350, 1000);
+        await Task.Delay(300);
+        picture(panel, $"{theme.Id}-narrow");
+        Native.Place(panel, Native.FarAway, 0, 700, 1050);
+        await Task.Delay(300);
+        picture(panel, $"{theme.Id}-wide");
+        var (reached, missed) = (0, 0);
+        void Count(DependencyObject inside)
+        {
+            for (var i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(inside); i++)
+            {
+                var child = System.Windows.Media.VisualTreeHelper.GetChild(inside, i);
+                if (child is Button { IsVisible: true } b && System.Windows.Automation.AutomationProperties.GetName(b) != "Mute timer") { if (b is { Focusable: true, IsTabStop: true, IsEnabled: true }) reached++; else missed++; }
+                Count(child);
+            }
+        }
+        Count(panel);
+        Log.WriteLine($"Keyboard {theme.Id}: can reach {reached} buttons, not {missed}");
+        Native.Place(panel, Native.FarAway, 0, width, tall);
+        host.Dismiss(host.Center.Visible.Where(n => n.Key.StartsWith("many-")).ToList());
+        await Task.Delay(200);
+    }
+
     /// <summary>Every theme, with everything on show.</summary>
     private static async Task ThemesAsync(AppHost host, Action<Control, string> picture)
     {
         for (var i = 0; i < 6; i++) host.SendDemo();
         host.PanelVm.PhoneBattery = 78;
         var song = new MusicVm("This PC", _ => Task.CompletedTask) { Title = "A Made-Up Song", Artist = "The Examples", Playing = true, Cover = AppIcons.For("Music") };
-        foreach (var theme in Theme.BuiltIn)
+        foreach (var theme in Themes.Offered)
         {
             host.Settings.ThemeId = theme.Id;
             (host.Settings.Weather, host.Settings.WeatherPlace) = (true, new Place { Name = "London, England, United Kingdom" });
@@ -570,6 +683,7 @@ internal static class Snapshots
             host.PanelVm.ShowMusic([]);
             host.Unmute();
             var first = host.PanelVm.Groups[0].Cards[0];
+            if (Theme.HasPicture(theme.Shape)) await HeroAsync(host, theme, song, picture);
             (first.IsReplying, first.ReplyText) = (true, "On my way!");
             await Task.Delay(300);
             picture(host.Panel, $"{theme.Id}-2-reply");
@@ -583,6 +697,16 @@ internal static class Snapshots
             }
             host.Settings.PanelLook = CardLook.Standard;
             host.SetOrder(PanelOrder.ByApp);
+            // Group chats: one open and one folded, without the urgent ones above.
+            for (var i = 0; i < 6; i++)
+                host.Center.Add(new() { Key = $"chat-{theme.Id}-{i}", SourceApp = NoticeParser.IPhone, App = "Instagram", Title = i % 2 == 0 ? "Eli" : "Anish", Subtitle = i < 3 ? "Road Trip 🚗" : "Weekend plans with Negative Dogs", Text = $"made-up message {i}", Time = DateTimeOffset.Now, IsBacklog = true });
+            host.Settings.Urgent = false;
+            host.SetChatCollapsed("Road Trip 🚗", true);
+            await Task.Delay(300);
+            picture(host.Panel, $"{theme.Id}-6-chats");
+            host.Settings.Urgent = true;
+            host.SetChatCollapsed("Road Trip 🚗", false);
+            host.Dismiss(host.Center.Visible.Where(n => n.Key.StartsWith("chat-")).ToList());
             host.TogglePanel();
             await Task.Delay(250);
             for (var i = 0; i < 2; i++) host.SendDemo();
@@ -696,7 +820,7 @@ internal static class Snapshots
         focus.Close();
         host.SetMode("off");
         await WindowAsync(host, picture);
-        Log.WriteLine($"Themes: {Theme.BuiltIn.Count} shown, back to {Themes.Now.Id}");
+        Log.WriteLine($"Themes: {Themes.Offered.Count} shown, back to {Themes.Now.Id}");
     }
 
     private static async Task FullTestsAsync(AppHost host, Action<Control, string> picture)

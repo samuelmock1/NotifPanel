@@ -13,7 +13,7 @@ for i in 0 1 2; do
 done
 timeout 90 $app --data "$(cygpath -w "$out")\\data" --snapshots "$(cygpath -w "$out")" $2 &
 mkdir -p "$out/themes"; rm -f "$out"/themes/*.png "$out"/themes/log.txt "$out"/themes/data/*.json
-timeout 90 $app --data "$(cygpath -w "$out")\\themes\\data" --snapshots "$(cygpath -w "$out")\\themes" --themes $2 &
+timeout 200 $app --data "$(cygpath -w "$out")\\themes\\data" --snapshots "$(cygpath -w "$out")\\themes" --themes $2 &
 mkdir -p "$out/popups"; rm -f "$out"/popups/*.png "$out"/popups/log.txt "$out"/popups/data/*.json
 timeout 90 $app --data "$(cygpath -w "$out")\\popups\\data" --snapshots "$(cygpath -w "$out")\\popups" --popups $2 &
 mkdir -p "$out/memory"; rm -f "$out"/memory/log.txt "$out"/memory/data/*.json

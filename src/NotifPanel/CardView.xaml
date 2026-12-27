@@ -16,9 +16,9 @@
         </Grid>
         <local:ThemeBox x:Name="BigIcon" DockPanel.Dock="Left" Style="{DynamicResource BigAppIcon}"/>
         <!-- Bubbles: the icon beside the bubble -->
-        <local:ThemeBox x:Name="SideIcon" DockPanel.Dock="Left" Style="{DynamicResource SmallAppIcon}" Width="32" Height="32" CornerRadius="16" VerticalAlignment="Top" Visibility="Collapsed"/>
+        <local:ThemeBox x:Name="SideIcon" ToolTip="{Binding AppAndTime}" DockPanel.Dock="Left" Style="{DynamicResource SmallAppIcon}" Width="32" Height="32" CornerRadius="16" VerticalAlignment="Top" Visibility="Collapsed"/>
         <StackPanel Style="{DynamicResource CardContent}">
-            <DockPanel>
+            <DockPanel x:Name="TopRow">
                 <StackPanel x:Name="Actions" DockPanel.Dock="Right" Style="{DynamicResource CardActions}">
                     <Button x:Name="SmallReply" Style="{DynamicResource SmallIconButton}" Content="&#xE97A;"
                             Foreground="{DynamicResource Accent}" ToolTip="Reply" AutomationProperties.Name="Reply" Click="ReplyClicked"/>
@@ -55,6 +55,8 @@
                             Clicked="ReplyBoxClicked" Opened="ReplyBoxOpened" Send="ReplySent" Cancelled="ReplyCancelled"/>
             <TextBlock Style="{DynamicResource SmallText}" Foreground="{DynamicResource Accent}" Text="{Binding ReplyNote}" Margin="0,6,0,0"
                        Visibility="{Binding ReplyNote, Converter={StaticResource ShowIfText}}"/>
+            <!-- Wisteria: the buttons hang below the card -->
+            <Canvas x:Name="Below" Width="0" Height="0" HorizontalAlignment="Center" Visibility="Collapsed"/>
         </StackPanel>
     </DockPanel>
 </UserControl>

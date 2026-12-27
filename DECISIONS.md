@@ -352,3 +352,39 @@ Compact cards and pop-ups now show the time as well.
 ## 58. Focus modes only stop pop-ups (version 1.1.1)
 - Before, a mode also hid cards, and Study starts with nobody allowed, so the panel looked empty. Samuel wants to still see everything.
 - The lists in a mode now only choose who may pop up. Only rules hide cards. Saved modes keep working without changes.
+
+## 59. Reconnecting to the iPhone (version 1.1.2)
+- After Samuel came home the iPhone often didn't reconnect. Measured: one try takes about 8 seconds, pairings were tried one after the other (there are two
+  iPhones paired on this PC and one never answers), then came 10 seconds of rest. The right iPhone was only looked for about 8 of every 26 seconds.
+- Now all paired devices are tried at the same time, and Windows is asked to connect by itself as soon as it hears a phone, for as long as it is away.
+- Every step of connecting has a time limit, because a Bluetooth call that never answers would have ended reconnecting until a restart.
+- Paired things that aren't phones are left alone once they answered, so a mouse isn't kept awake.
+
+## 60. Folding Instagram group chats (version 1.2.0)
+- Samuel asked for it, with a switch: Settings, General, "Fold Instagram group chats", on by default. Each named group with two or more messages gets a heading
+  among the cards; clicking it hides or shows them. Folded, it shows the newest message. Which chats are folded is remembered (their names are in settings.json).
+- Chats start open, so nothing disappears by itself. A folded chat stays folded when messages arrive; replying to one of its pop-ups opens it.
+- In "Newest first" a chat's messages stand together where its newest one is. While a reply is being typed nothing moves.
+- Groups without a name can't be recognised (13). Urgent and pinned messages stay in their own sections at the top.
+
+## 61. Four picture themes, the shared parts
+- Midnight Clocktower, Lotus Court, Wisteria Rain and Sakura Duel. Step 0 of the handover: colours, fonts, and `HeroView`, which draws the picture and the buttons on it.
+- Samuel wants the themes to work for everybody who gets the app, without sending files along. So the pictures are built into the exe, and all four can be chosen
+  already, though each one's own drawing (lamps, stem, raindrops, ribbons) comes later. This replaces the handover's "no theme visible yet" and "leave the pictures out unless asked".
+- The pictures are not in git (`.gitignore`), so they can't reach the public repository by accident. Their licences aren't confirmed. `make-app.sh` says whether
+  they are in, and `--without-pictures` makes an app without them; it then has the six other themes, and so does a build from the public code.
+- The full picture shows from a panel height of 980 and the short one from 680, instead of 900 and 620, so that at least three messages fit with weather and music.
+- Shippori Mincho B1 is 14.5 MB. Google Fonts' own small version with only Latin letters is 85 KB; its licence (OFL, no reserved name) allows that. Other letters use Windows' font.
+- Sample names everywhere in the app: Karl Ye, Eli, Anish, "Weekend plans with Negative Dogs". Unit tests may keep other names.
+
+## 62. Four picture themes, drawn as on the boards
+- Samuel asked for all four at once. `HeroDrawings.cs` has the drawn parts, `Shapes/*.xaml` each theme's cards, `ThemeBox` the new card shapes, `SlipView` Sakura's paper slips.
+- `ThemeBox.Lit` tells everything in a card that the mouse is on it, or that the Tab key is in it. So hidden buttons can still be reached with the keyboard.
+- Panels between 700 and 980 high get the lily pads, flowers, blossoms and lamps too, in a row on the smaller picture. Sakura's fan needs the tall one; below that its modes are plain buttons.
+- Different from the boards: weather and music stay below each other and above the messages, because there can be five widgets; app icons are the real ones; app colours on the slips come from the list the pop-ups use.
+- Wisteria's petals push the cards below down after 250 ms, as in the handover.
+- In a window wider than the picture can grow, the picture fades out at its sides.
+
+## 63. Button highlights
+- Windows gives the keyboard to a clicked button and leaves it there, so the highlight stayed after a click. `KeyFocus` shows it only for the Tab key, and any click in the window ends it. Styles use `KeyFocus.Shown` and `KeyFocus.Within`, not `IsKeyboardFocused`.
+- The highlight has the theme's shape: a ring round lily pads, flowers, blossoms, lamps and the clock. Other buttons take their corners from `ButtonCorner`, Windows' own ones from `ControlCornerRadius`.

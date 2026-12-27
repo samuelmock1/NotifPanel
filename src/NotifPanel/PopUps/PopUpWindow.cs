@@ -62,6 +62,8 @@ public abstract class PopUpWindow : Window
     public void Pop(Notice notice)
     {
         var card = new CardVm(notice) { IsUrgent = Host.Center.IsUrgent(notice) };
+        foreach (var c in Cards) c.IsNewestPopUp = false;
+        card.IsNewestPopUp = true;
         Cards.Insert(NewestFirst ? 0 : Cards.Count, card);
         while (Cards.Count > Most)
         {

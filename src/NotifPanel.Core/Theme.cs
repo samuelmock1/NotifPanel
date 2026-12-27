@@ -3,7 +3,7 @@ using System.Globalization;
 namespace NotifPanel.Core;
 
 /// <summary>How the panel is built, not just coloured.</summary>
-public enum Shape { Default, Rail, Islands, Bubbles, Hud, Binder }
+public enum Shape { Default, Rail, Islands, Bubbles, Hud, Binder, Clocktower, Lotus, Wisteria, Sakura }
 
 /// <summary>A look for the whole app. Built-in ones are below; ones made in the studio are saved in the settings.</summary>
 public sealed class Theme
@@ -31,7 +31,8 @@ public sealed class Theme
     public const string Windows = "Segoe UI Variable Text";
     /// <summary>Fonts that come with the app or with Windows 11.</summary>
     public static readonly string[] Fonts =
-        [Windows, "Atkinson Hyperlegible", "Bahnschrift", "Chakra Petch", "Consolas", "Georgia", "IBM Plex Sans", "Inter", "JetBrains Mono", "Manrope", "Nunito", "Space Grotesk"];
+        [Windows, "Alegreya Sans", "Atkinson Hyperlegible", "Bahnschrift", "Chakra Petch", "Cinzel", "Consolas", "Cormorant Garamond", "Georgia", "IBM Plex Sans", "Inter", "JetBrains Mono", "Manrope",
+            "Marcellus", "Nunito", "Shippori Mincho B1", "Space Grotesk"];
 
     /// <summary>Every colour that can be changed, with words for the studio.</summary>
     public static readonly (string Key, string Words)[] ColourNames =
@@ -107,8 +108,32 @@ public sealed class Theme
         {
             Id = "binder", Name = "Binder", Shape = Shape.Binder, Light = true, PanelCorner = 4, CardCorner = 2, HeadFont = "Atkinson Hyperlegible", BodyFont = "Atkinson Hyperlegible", LabelFont = "Atkinson Hyperlegible",
             Colours = Set("#FAEFEEE9", "#CFCDC4", "#EFEEE9", "#FFFFFF", "#F7F6F2", "#D9D8D1", "#1216171A", "#16171A", "#3D3F45", "#5F626A", "#0E6A61", "#8A5000", "#E2E1DA", "#0E6A61", "#FFFFFF", "#1B7638", "#B3261E")
+        },
+        // The four picture themes. The app only offers them if their picture is built in.
+        new()
+        {
+            Id = "clocktower", Name = "Midnight Clocktower", Shape = Shape.Clocktower, PanelCorner = 3, CardCorner = 0, HeadFont = "Cinzel", BodyFont = "Alegreya Sans", LabelFont = "Alegreya Sans",
+            Colours = Set("#FA0B0D12", "#3A3F50", "#0B0D12", "#1A1D26", "#272B38", "#3A3F50", "#24C9D4FF", "#F4F5FA", "#CDD0DC", "#9EA3B5", "#C9D4FF", "#FFB3A7", "#6E7489", "#C9D4FF", "#10131A")
+        },
+        new()
+        {
+            Id = "lotus", Name = "Lotus Court", Shape = Shape.Lotus, PanelCorner = 28, CardCorner = 30, HeadFont = "Cormorant Garamond", BodyFont = "Alegreya Sans", LabelFont = "Alegreya Sans",
+            Colours = Set("#FA0B1A20", "#2F5C63", "#0B1A20", "#14303A", "#1B3D48", "#2F5C63", "#24C6E86B", "#F1FAF6", "#C4DDD8", "#93B5B2", "#C6E86B", "#FFB59A", "#E2C274", "#C6E86B", "#10251C")
+        },
+        new()
+        {
+            Id = "wisteria", Name = "Wisteria Rain", Shape = Shape.Wisteria, Light = true, PanelCorner = 24, CardCorner = 32, HeadFont = "Marcellus", BodyFont = "Nunito", LabelFont = "Nunito",
+            Colours = Set("#FAECE8F7", "#CFC6E8", "#ECE8F7", "#FFFFFF", "#F5F1FF", "#CFC6E8", "#1A5B3FB0", "#1D1838", "#453D6B", "#635A8A", "#5B3FB0", "#A02C58", "#8E74D6", "#5B3FB0", "#FFFFFF", "#1B7638", "#B3261E")
+        },
+        new()
+        {
+            Id = "sakura", Name = "Sakura Duel", Shape = Shape.Sakura, PanelCorner = 4, CardCorner = 2, HeadFont = "Shippori Mincho B1", BodyFont = "Manrope", LabelFont = "Manrope",
+            Colours = Set("#FA24121F", "#6E3C60", "#24121F", "#3A1D33", "#4A2541", "#6E3C60", "#24FF9CC2", "#FFF3F7", "#EBCBDA", "#C79BB3", "#FF9CC2", "#FFC37A", "#E9C46A", "#FF9CC2", "#2B1322")
         }
     ];
+
+    /// <summary>Whether a shape has its buttons on a picture.</summary>
+    public static bool HasPicture(Shape shape) => shape >= Shape.Clocktower;
 
     /// <summary>The theme with this id, or the default if it's gone.</summary>
     public static Theme Find(string id, IEnumerable<Theme> own) => BuiltIn.Concat(own).FirstOrDefault(t => t.Id == id) ?? Default;

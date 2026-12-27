@@ -1,0 +1,112 @@
+<!-- Midnight Clocktower: the messages are a staircase, and the focus modes are hours. The top is drawn by HeroView. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:NotifPanel">
+    <!-- The decorative font is only for the title and headings -->
+    <Style x:Key="StrongText" TargetType="TextBlock" BasedOn="{StaticResource StrongText}"><Setter Property="FontFamily" Value="{DynamicResource AppFont}"/><Setter Property="FontWeight" Value="Bold"/></Style>
+    <Style x:Key="HeadingText" TargetType="TextBlock" BasedOn="{StaticResource HeadingText}"><Setter Property="FontSize" Value="15"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
+    <Style x:Key="TitleText" TargetType="TextBlock" BasedOn="{StaticResource TitleText}"><Setter Property="FontSize" Value="19"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
+    <!-- Status lines and widgets -->
+    <Style x:Key="LineBox" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource CardBack}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="0"/>
+        <Setter Property="Padding" Value="12,4,8,4"/>
+        <Setter Property="Margin" Value="0,0,0,8"/>
+    </Style>
+    <Style x:Key="WeatherBox" TargetType="Border" BasedOn="{StaticResource LineBox}"/>
+    <Style x:Key="MusicBox" TargetType="Border" BasedOn="{StaticResource LineBox}"><Setter Property="Padding" Value="10,7"/></Style>
+    <Style x:Key="BannerBox" TargetType="Border" BasedOn="{StaticResource LineBox}"><Setter Property="Padding" Value="16,9,10,13"/><Setter Property="Margin" Value="0,8,0,0"/></Style>
+    <Style x:Key="FaceBox" TargetType="Border" BasedOn="{StaticResource FaceBoxOn}"><Setter Property="CornerRadius" Value="0"/></Style>
+    <CornerRadius x:Key="ButtonCorner">0</CornerRadius>
+    <CornerRadius x:Key="ControlCornerRadius">0</CornerRadius>
+    <Style x:Key="SendButton" TargetType="Button" BasedOn="{StaticResource SolidButton}"/>
+    <Style x:Key="ReplyInput" TargetType="TextBox" BasedOn="{StaticResource ReplyInput}"><Style.Resources><CornerRadius x:Key="ControlCornerRadius">0</CornerRadius></Style.Resources></Style>
+    <!-- Each step is wider than the one above, unless there is a reason to need all the room -->
+    <Style x:Key="GroupHeading" TargetType="Border" BasedOn="{StaticResource GroupHeading}">
+        <Setter Property="Margin" Value="0,2,0,3"/><Setter Property="MaxWidth" Value="338"/>
+        <Style.Triggers>
+            <MultiDataTrigger>
+                <MultiDataTrigger.Conditions><Condition Binding="{Binding Panel, Source={x:Static local:Looks.Now}}" Value="Standard"/><Condition Binding="{Binding Path=(local:Themes.Narrow), RelativeSource={RelativeSource Self}}" Value="False"/></MultiDataTrigger.Conditions>
+                <Setter Property="Width" Value="{Binding StepWidth}"/>
+            </MultiDataTrigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="ChatPlace" TargetType="Border" BasedOn="{StaticResource ChatPlace}">
+        <Setter Property="local:ThemeBox.LitAfter" Value="0"/><Setter Property="MaxWidth" Value="338"/><Setter Property="Margin" Value="0,0,0,6"/>
+        <Style.Triggers>
+            <Trigger Property="local:Themes.Narrow" Value="True"><Setter Property="MaxWidth" Value="Infinity"/></Trigger>
+            <MultiDataTrigger>
+                <MultiDataTrigger.Conditions><Condition Binding="{Binding Panel, Source={x:Static local:Looks.Now}}" Value="Standard"/><Condition Binding="{Binding Path=(local:Themes.Narrow), RelativeSource={RelativeSource Self}}" Value="False"/></MultiDataTrigger.Conditions>
+                <Setter Property="Width" Value="{Binding StepWidth}"/>
+            </MultiDataTrigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="CardPlace" TargetType="Border">
+        <Setter Property="local:ThemeBox.LitAfter" Value="0"/><Setter Property="MaxWidth" Value="338"/><Setter Property="Margin" Value="0,0,0,6"/>
+        <Style.Triggers>
+            <Trigger Property="local:Themes.Narrow" Value="True"><Setter Property="MaxWidth" Value="Infinity"/></Trigger>
+            <MultiDataTrigger>
+                <MultiDataTrigger.Conditions>
+                    <Condition Binding="{Binding Panel, Source={x:Static local:Looks.Now}}" Value="Standard"/><Condition Binding="{Binding Path=(local:Themes.Narrow), RelativeSource={RelativeSource Self}}" Value="False"/><Condition Binding="{Binding IsReplying}" Value="False"/>
+                </MultiDataTrigger.Conditions>
+                <Setter Property="Width" Value="{Binding StepWidth}"/>
+            </MultiDataTrigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="CardBox" TargetType="Border">
+        <Setter Property="local:ThemeBox.Kind" Value="Step"/>
+        <Setter Property="Background" Value="{DynamicResource CardBack}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
+        <Setter Property="Padding" Value="13,14,10,9"/>
+        <Setter Property="Margin" Value="0"/>
+        <Style.Triggers>
+            <Trigger Property="local:ThemeBox.Lit" Value="True">
+                <Setter Property="Background" Value="{DynamicResource CardHover}"/><Setter Property="BorderBrush" Value="#F4F5FA"/>
+                <Setter Property="Effect"><Setter.Value><DropShadowEffect Color="#C9D4FF" BlurRadius="18" ShadowDepth="0" Opacity="0.35"/></Setter.Value></Setter>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="CardActions" TargetType="StackPanel" BasedOn="{StaticResource HiddenActions}"/>
+    <Style x:Key="CardTime" TargetType="TextBlock" BasedOn="{StaticResource HidingTime}"/>
+    <!-- The lowest step -->
+    <Style x:Key="CommandArea" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource CardBack}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
+        <Setter Property="BorderThickness" Value="0,3,0,0"/>
+        <Setter Property="CornerRadius" Value="0,0,2,2"/>
+        <Setter Property="Margin" Value="-14,8,-6,-10"/>
+        <Setter Property="Padding" Value="8,4,10,5"/>
+    </Style>
+    <Style x:Key="CommandInput" TargetType="TextBox" BasedOn="{StaticResource CommandInput}">
+        <Setter Property="Height" Value="38"/><Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="Background" Value="Transparent"/><Setter Property="BorderBrush" Value="Transparent"/>
+    </Style>
+    <Style x:Key="ClearBesideButton" TargetType="Button" BasedOn="{StaticResource ClearBesideButton}">
+        <Setter Property="Foreground" Value="{DynamicResource Accent}"/><Setter Property="FontWeight" Value="Bold"/><Setter Property="FontSize" Value="13"/>
+    </Style>
+    <!-- XII, III, VI and IX. A mode of your own has no hour. -->
+    <Style x:Key="HeroMode" TargetType="Button" BasedOn="{StaticResource HeroMode}">
+        <Setter Property="Margin" Value="0"/>
+        <Setter Property="Height" Value="44"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="B" Background="{TemplateBinding Background}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="0,1">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock x:Name="Hour" FontFamily="{DynamicResource HeadFont}" FontSize="12" HorizontalAlignment="Center"/>
+                            <TextBlock Text="{Binding Name}" FontSize="12" TextTrimming="CharacterEllipsis" HorizontalAlignment="Center" Margin="2,0"/>
+                        </StackPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <DataTrigger Binding="{Binding Id}" Value="off"><Setter TargetName="Hour" Property="Text" Value="XII"/></DataTrigger>
+                        <DataTrigger Binding="{Binding Id}" Value="dnd"><Setter TargetName="Hour" Property="Text" Value="III"/></DataTrigger>
+                        <DataTrigger Binding="{Binding Id}" Value="study"><Setter TargetName="Hour" Property="Text" Value="VI"/></DataTrigger>
+                        <DataTrigger Binding="{Binding Id}" Value="gaming"><Setter TargetName="Hour" Property="Text" Value="IX"/></DataTrigger>
+                        <Trigger SourceName="Hour" Property="Text" Value=""><Setter TargetName="Hour" Property="Visibility" Value="Collapsed"/></Trigger>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="#F4F5FA"/></Trigger>
+                        <Trigger Property="local:KeyFocus.Shown" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource Accent}"/><Setter TargetName="B" Property="BorderThickness" Value="2"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

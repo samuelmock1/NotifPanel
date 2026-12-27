@@ -11,7 +11,7 @@ public sealed record MessageLine(string Who, string Where, string Said)
     public static MessageLine Of(Notice n)
     {
         var said = n.Text.ReplaceLineEndings(" ").Trim();
-        // The iPhone puts a group's name on its own line. Other apps write "Jake: hello" under the group's name.
+        // The iPhone puts a group's name on its own line. Other apps write "Anish: hello" under the group's name.
         if (n.Subtitle.Length > 0 && People.InText(n) == null) return new(n.Title.Length > 0 ? n.Title : n.App, n.Subtitle, said);
         if (n.App is not ("Messages" or "iMessage") && Faces.IsChatApp(n.App) && n.Title.Length > 0 && People.InText(n) is { } name && name != n.Title && name.Split(' ').Length <= 3)
             return new(name, n.Title, said[(said.IndexOf(':') + 1)..].Trim());
@@ -54,7 +54,7 @@ public static class Faces
         if (!IsChatApp(n.App) || n.Title.Length == 0) return null;
         var line = MessageLine.Of(n);
         var name = line.Where.Length > 0 ? line.Where : line.Who;
-        // Discord adds the place: "Maya (#general, Game Night)".
+        // Discord adds the place: "Eli (#general, Game Night)".
         var place = name.IndexOf(" (", StringComparison.Ordinal);
         return place > 0 ? name[..place] : name;
     }

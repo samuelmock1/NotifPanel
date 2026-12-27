@@ -27,6 +27,15 @@ public sealed class FocusMode
 
     private static FocusMode DoNotDisturb() => new() { Id = DoNotDisturbId, Name = "Do not disturb", PopUps = false };
 
+    /// <summary>The ids of the modes to show where only a few fit: the first ones, and always the one that is on.</summary>
+    public static IReadOnlyList<string> Few(IReadOnlyList<FocusMode> modes, string on, int most)
+    {
+        var first = modes.Take(most).Select(m => m.Id).ToList();
+        if (first.Contains(on) || !modes.Any(m => m.Id == on)) return first;
+        first[^1] = on;
+        return first;
+    }
+
     /// <summary>For settings saved before this mode existed.</summary>
     public static void AddMissing(List<FocusMode> modes)
     {

@@ -29,6 +29,43 @@ public static class Themes
             Shapes[shape] = new ResourceDictionary { Source = new Uri($"pack://application:,,,/Shapes/{shape}.xaml") };
     }
 
+    /// <summary>The built-in themes to choose from: all of them, except those whose picture isn't in this build.</summary>
+    public static IReadOnlyList<Theme> Offered => _offered ??= Theme.BuiltIn.Where(t => !Theme.HasPicture(t.Shape) || HasArt(t.Shape)).ToList();
+
+    private static IReadOnlyList<Theme>? _offered;
+    private static readonly Dictionary<Shape, bool> KnownArt = [];
+    private static readonly Dictionary<(Shape, int), WeakReference<System.Windows.Media.Imaging.BitmapSource>> LoadedArt = [];
+
+    private static Stream? OpenArt(Shape shape)
+    {
+        try { return Application.GetResourceStream(new Uri($"pack://application:,,,/Art/{shape.ToString().ToLowerInvariant()}.jpg"))?.Stream; }
+        catch (IOException) { return null; } // Not in this build.
+    }
+
+    /// <summary>Whether this build has a theme's picture.</summary>
+    public static bool HasArt(Shape shape)
+    {
+        if (!Theme.HasPicture(shape)) return false;
+        if (KnownArt.TryGetValue(shape, out var known)) return known;
+        using var stream = OpenArt(shape);
+        return KnownArt[shape] = stream != null;
+    }
+
+    /// <summary>A theme's picture, only as big as it is shown. Shared, and forgotten once nothing shows it.</summary>
+    public static System.Windows.Media.Imaging.BitmapSource? Art(Shape shape, int width)
+    {
+        if (LoadedArt.TryGetValue((shape, width), out var kept) && kept.TryGetTarget(out var there)) return there;
+        using var stream = OpenArt(shape);
+        if (stream == null) return null;
+        var picture = new System.Windows.Media.Imaging.BitmapImage();
+        picture.BeginInit();
+        (picture.CacheOption, picture.DecodePixelWidth, picture.StreamSource) = (System.Windows.Media.Imaging.BitmapCacheOption.OnLoad, width, stream);
+        picture.EndInit();
+        picture.Freeze();
+        LoadedArt[(shape, width)] = new(picture);
+        return picture;
+    }
+
     private static ResourceDictionary Fluent(bool light) =>
         new() { Source = new Uri($"pack://application:,,,/PresentationFramework.Fluent;component/Themes/Fluent.{(light ? "Light" : "Dark")}.xaml") };
 
@@ -63,6 +100,12 @@ public static class Themes
     public static readonly DependencyProperty LocalShapeProperty = DependencyProperty.RegisterAttached("LocalShape", typeof(Shape?), typeof(Themes),
         new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.Inherits, (d, _) => (d as CardView)?.ShowLook()));
 
+    /// <summary>Set on a panel that is too narrow for shapes that need room.</summary>
+    public static readonly DependencyProperty NarrowProperty = DependencyProperty.RegisterAttached("Narrow", typeof(bool), typeof(Themes),
+        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits));
+    public static bool GetNarrow(DependencyObject on) => (bool)on.GetValue(NarrowProperty);
+    public static void SetNarrow(DependencyObject on, bool value) => on.SetValue(NarrowProperty, value);
+
     /// <summary>Where pictures chosen in the studio are kept.</summary>
     public static string PictureFolder { get; set; } = "";
     private static (string File, System.Windows.Media.Imaging.BitmapSource? Picture) _lastPicture = ("", null);
@@ -90,13 +133,20 @@ public static class Themes
     private static void SetLooks(ResourceDictionary all, Theme theme)
     {
         Put(all, "PanelPicture", PictureBrush(theme));
+        Put(all, "PanelShape", theme.Shape);
+        // Under words on a theme's picture: light plates with dark words on a light theme, the other way round on dark ones.
+        Put(all, "PlateBack", Plate(theme.Light ? "#E6FFFFFF" : "#C7080A10"));
+        Put(all, "PlateText", Plate(theme.Light ? theme.Colour("TextMain") : "#F4F5FA"));
         foreach (var (key, _) in Theme.ColourNames)
         {
             var brush = new SolidColorBrush(ToColour(theme.Colour(key)));
             brush.Freeze();
             if (all[key] is not SolidColorBrush old || old.Color != brush.Color) all[key] = brush;
         }
-        Put(all, "PanelCorner", new CornerRadius(Math.Clamp(theme.PanelCorner, 0, 40)));
+        // In the picture themes "Line" is gold, which would look like the filled part of a bar.
+        Put(all, "BarBack", Plate(theme.Colour(Theme.HasPicture(theme.Shape) ? "CardBorder" : "Line")));
+        var corner = Math.Clamp(theme.PanelCorner, 0, 40);
+        Put(all, "PanelCorner", theme.Shape == Shape.Wisteria ? new CornerRadius(Math.Min(6, corner), Math.Min(6, corner), corner * 5, corner) : new CornerRadius(corner));
         Put(all, "CardCorner", new CornerRadius(Math.Clamp(theme.CardCorner, 0, 40)));
         PutFont(all, "HeadFont", theme.HeadFont);
         PutFont(all, "AppFont", theme.BodyFont);
@@ -143,6 +193,13 @@ public static class Themes
     public static Color ToColour(string text) => Contrast.Read(text) is { } c ? Color.FromArgb(c.A, c.R, c.G, c.B) : Colors.Magenta;
 
     public static FontFamily Font(string name) => new(new Uri("pack://application:,,,/"), $"./Fonts/#{name}, {name}, Segoe UI");
+
+    private static SolidColorBrush Plate(string colour)
+    {
+        var brush = new SolidColorBrush(ToColour(colour));
+        brush.Freeze();
+        return brush;
+    }
 
     private static void Put(ResourceDictionary all, string key, object value) { if (!Equals(all[key], value)) all[key] = value; }
 

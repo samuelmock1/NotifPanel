@@ -13,11 +13,14 @@ public sealed class SamplePanel
 {
     private readonly PanelVm _vm = new();
     internal PanelVm Vm => _vm;
+    internal HeroView Hero { get; }
     public Grid View { get; } = new() { IsHitTestVisible = false, Focusable = false };
 
     public SamplePanel(AppHost host)
     {
         var panel = new PanelWindow(host); // Never shown itself; its contents are borrowed.
+        Hero = panel.Hero;
+        Hero.AlwaysPicture = true;
         var content = (FrameworkElement)panel.Content;
         panel.Content = null;
         View.Resources = panel.Resources;
@@ -28,6 +31,7 @@ public sealed class SamplePanel
         _vm.ModeText = "Mode: Study";
         _vm.OrderText = Menus.OrderName(PanelOrder.ByApp);
         _vm.MuteText = "Pop-ups are muted, 14:32 left";
+        (_vm.MuteLeft, _vm.MuteTime) = (0.73, "14:32 left");
         _vm.MuteBar = Enumerable.Range(0, 15).Select(i => i < 11).ToList();
         _vm.ShowChoices(new AppSettings { ActiveModeId = "study" });
         Fill();
@@ -37,6 +41,7 @@ public sealed class SamplePanel
     internal void Calm()
     {
         (_vm.ModeText, _vm.MuteText, _vm.MuteBar) = ("Mode: Off", "", []);
+        (_vm.MuteLeft, _vm.MuteTime) = (0, "");
         _vm.ShowChoices(new AppSettings());
         if (_vm.Groups[0].Cards[0] is { } first) (first.IsReplying, first.ReplyText) = (false, "");
     }
@@ -48,8 +53,8 @@ public sealed class SamplePanel
         Notice N(string app, string title, string text, int ago) =>
             new() { Key = $"sample-{app}-{ago}", SourceApp = "Phone Link", App = app, Title = title, Text = text, Time = now.AddMinutes(-ago), IsDemo = true };
         _vm.Show([], PanelOrder.ByApp, [], _ => false);
-        _vm.Show([N("Messages", "Mum", "Are you coming for dinner on Sunday?", 2), N("Messages", "Karl Ye", "Running 10 min late, sorry!", 9), N("Instagram", "Weekend Plans", "Jake: who's driving?", 14),
-            N("Discord", "Maya", "anyone on tonight? need one more", 21), N("Gmail", "Your parcel is on its way", "Estimated delivery: tomorrow", 40)], PanelOrder.ByApp, [], _ => false);
+        _vm.Show([N("Messages", "Mum", "Are you coming for dinner on Sunday?", 2), N("Messages", "Karl Ye", "Running 10 min late, sorry!", 9), N("Instagram", "Weekend plans with Negative Dogs", "Anish: who's driving?", 14),
+            N("Discord", "Eli", "anyone on tonight? need one more", 21), N("Gmail", "Your parcel is on its way", "Estimated delivery: tomorrow", 40)], PanelOrder.ByApp, [], _ => false);
         if (_vm.Groups[0].Cards[0] is { } first) (first.IsReplying, first.ReplyText) = (true, "On my way!");
         _vm.Seen();
     }
@@ -70,7 +75,8 @@ public sealed class ThemeVm(Theme theme) : Observable
     public string About => Theme.Id switch
     {
         "default" => "Clean, dark and simple", "rail" => "A timeline down the side", "islands" => "Separate, rounded boxes",
-        "bubbles" => "Light, like a chat app", "hud" => "Angular, like a game", "binder" => "Light, with a tab for each app", _ => "Made by you"
+        "bubbles" => "Light, like a chat app", "hud" => "Angular, like a game", "binder" => "Light, with a tab for each app",
+        "clocktower" => "The clock is your mute timer, and messages are a staircase", "lotus" => "Leaves on a golden stem, with lily pads for buttons", "wisteria" => "Light, with flowers on vines and messages like raindrops", "sakura" => "Paper slips on a branch, ribbons and a folding fan", _ => "Made by you"
     };
     private bool _isInUse;
     public bool IsInUse { get => _isInUse; set => Set(ref _isInUse, value); }

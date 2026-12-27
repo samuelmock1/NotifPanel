@@ -35,7 +35,7 @@ public class SourceTests
         Assert.Equal(before + 1, got.Count);
         Assert.False(got[^1].IsBacklog);
         Assert.Equal(got.Count, got.Select(n => n.Key).Distinct().Count());
-        Assert.Contains(got, n => n.App == "Instagram" && n.Text.StartsWith("Jake:"));
+        Assert.Contains(got, n => n.App == "Instagram" && n.Text.StartsWith("Anish:"));
     }
 
     [Fact]

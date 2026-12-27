@@ -8,10 +8,65 @@
         <BooleanToVisibilityConverter x:Key="ShowIf"/>
         <local:TextToVisibility x:Key="ShowIfText"/>
         <DataTemplate DataType="{x:Type local:CardVm}">
-            <local:ThemeBox Style="{DynamicResource CardBox}">
+            <local:ThemeBox Style="{DynamicResource CardPlace}"><local:ThemeBox Style="{DynamicResource CardBox}">
                 <local:CardView Look="{Binding Panel, Source={x:Static local:Looks.Now}}" Open="OpenCard" Close="DismissCard" Pin="PinCard" More="OpenCardMenu"
                                 Reply="StartReply" Send="SendReply" Cancelled="ReplyCancelled"/>
-            </local:ThemeBox>
+            </local:ThemeBox></local:ThemeBox>
+        </DataTemplate>
+        <!-- Sakura: urgent messages side by side on a branch, and the reply below them -->
+        <DataTemplate x:Key="SlipsTemplate">
+            <StackPanel>
+                <Grid>
+                    <local:SlipBranch Height="16" VerticalAlignment="Top"/>
+                    <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled" Focusable="False" Padding="14,9,0,0" PreviewMouseWheel="SlipsWheel">
+                        <ItemsControl ItemsSource="{Binding Drawn}" Focusable="False">
+                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate><local:SlipView Open="OpenCard" Close="DismissCard" Pin="PinCard" More="OpenCardMenu" Reply="StartReply"/></DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+                <ItemsControl ItemsSource="{Binding Drawn}" Focusable="False" Margin="14,0,0,0">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel>
+                                <Border Style="{DynamicResource LineBox}" Padding="10,8" Visibility="{Binding IsReplying, Converter={StaticResource ShowIf}}">
+                                    <local:ReplyBox Active="{Binding IsReplying}" Send="SendReply" Cancelled="ReplyCancelled"/>
+                                </Border>
+                                <TextBlock Style="{DynamicResource SmallText}" Foreground="{DynamicResource Accent}" Text="{Binding ReplyNote}" Margin="0,0,0,8"
+                                           Visibility="{Binding ReplyNote, Converter={StaticResource ShowIfText}}"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </DataTemplate>
+        <!-- A group chat's heading, among the cards -->
+        <DataTemplate DataType="{x:Type local:ChatVm}">
+            <local:ThemeBox Style="{DynamicResource ChatPlace}"><local:ThemeBox Style="{DynamicResource CardBox}"><DockPanel>
+                <Grid DockPanel.Dock="Left" Style="{DynamicResource HeadingStop}">
+                    <Rectangle Style="{DynamicResource RailLine}"/>
+                    <Ellipse Width="8" Height="8" HorizontalAlignment="Center" VerticalAlignment="Center" Fill="{DynamicResource Accent}"/>
+                </Grid>
+                <Button DockPanel.Dock="Right" Style="{DynamicResource FlatButton}" Content="Clear" Click="ClearChat" VerticalAlignment="Center"
+                        ToolTip="Clear this chat's notifications"/>
+                <Button Style="{DynamicResource HeadingButton}" Click="ToggleChat" ToolTip="Show or hide this chat's messages"
+                        AutomationProperties.Name="{Binding Heading}">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Left" Style="{DynamicResource GroupArrow}"/>
+                        <local:ThemeBox DockPanel.Dock="Left" Style="{DynamicResource HeadingIcon}"/>
+                        <StackPanel>
+                            <DockPanel HorizontalAlignment="Left">
+                                <TextBlock DockPanel.Dock="Right" Style="{DynamicResource StrongText}" Text="{Binding Count}" xml:space="preserve"/>
+                                <emoji:TextBlock Style="{DynamicResource StrongText}" Text="{Binding Name}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                            </DockPanel>
+                            <emoji:TextBlock Style="{DynamicResource BodyText}" FontSize="13" Text="{Binding Newest}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
+                                             Visibility="{Binding Newest, Converter={StaticResource ShowIfText}}"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Button>
+            </DockPanel></local:ThemeBox></local:ThemeBox>
         </DataTemplate>
         <DataTemplate DataType="{x:Type local:GroupVm}">
             <StackPanel Style="{DynamicResource GroupBox}" Visibility="{Binding IsInReach, Converter={StaticResource ShowIf}}">
@@ -34,17 +89,21 @@
                         </StackPanel>
                     </Button>
                 </DockPanel></local:ThemeBox>
-                <ItemsControl ItemsSource="{Binding Drawn}" Focusable="False" Visibility="{Binding IsExpanded, Converter={StaticResource ShowIf}}"/>
+                <ItemsControl ItemsSource="{Binding Drawn}" Style="{DynamicResource CardList}"/>
+                <ContentControl Style="{DynamicResource SlipPlace}"/>
             </StackPanel>
         </DataTemplate>
     </Window.Resources>
 
     <local:ThemeBox x:Name="Root" Style="{DynamicResource PanelBox}" Margin="{StaticResource PanelMargin}">
         <Border.RenderTransform><TranslateTransform x:Name="Slide"/></Border.RenderTransform>
-        <Grid>
+        <Grid x:Name="Inside">
         <Border x:Name="PanelPicture" Background="{DynamicResource PanelPicture}" CornerRadius="{DynamicResource PanelCorner}" IsHitTestVisible="False"/>
-        <DockPanel Margin="{DynamicResource PanelPadding}">
-            <local:ThemeBox DockPanel.Dock="Top" Style="{DynamicResource HeaderBox}">
+        <local:HeroView x:Name="Hero" Search="OpenHistory" Mute="OpenMuteMenu" Settings="OpenSettings" Refresh="Refresh" ClearAll="ClearAll" PickMode="PickMode" PickOrder="OpenOrderMenu"/>
+        <local:StemView x:Name="Stem" Visibility="Collapsed"/>
+        <DockPanel x:Name="Parts" Margin="{DynamicResource PanelPadding}">
+            <Border x:Name="HeroRoom" DockPanel.Dock="Top"/>
+            <local:ThemeBox x:Name="Header" DockPanel.Dock="Top" Style="{DynamicResource HeaderBox}">
                 <DockPanel>
                     <StackPanel x:Name="HeaderButtons" DockPanel.Dock="Right" Orientation="Horizontal">
                         <Button Style="{DynamicResource FlatButton}" Content="Clear all" Click="ClearAll"/>
@@ -68,7 +127,7 @@
                     </StackPanel>
                 </DockPanel>
             </local:ThemeBox>
-            <StackPanel x:Name="Widgets" DockPanel.Dock="Top" Margin="0,0,8,0">
+            <StackPanel x:Name="Widgets" DockPanel.Dock="Top" Margin="{DynamicResource SideRoom}">
                 <local:ThemeBox Style="{DynamicResource WeatherBox}" Visibility="{Binding HasWeather, Converter={StaticResource ShowIf}}">
                     <DockPanel>
                         <emoji:TextBlock DockPanel.Dock="Left" FontSize="24" Text="{Binding Weather.Now.Picture}" Margin="2,0,10,0" VerticalAlignment="Center"/>
@@ -163,7 +222,7 @@
                     </DockPanel>
                 </local:ThemeBox>
             </StackPanel>
-            <StackPanel x:Name="Status" DockPanel.Dock="Top" Margin="0,0,8,0">
+            <StackPanel x:Name="Status" DockPanel.Dock="Top" Margin="{DynamicResource SideRoom}">
                 <!-- "Custom…" in a menu asks here -->
                 <local:ThemeBox x:Name="AskRow" Style="{DynamicResource LineBox}" Visibility="Collapsed">
                     <StackPanel Margin="0,4,0,6">
@@ -178,7 +237,7 @@
                         <TextBlock x:Name="AskNote" Style="{DynamicResource SmallText}" Margin="0,6,0,0"/>
                     </StackPanel>
                 </local:ThemeBox>
-                <local:ThemeBox Style="{DynamicResource ModeRow}">
+                <local:ThemeBox x:Name="ModeAndOrder" Style="{DynamicResource ModeRow}">
                     <WrapPanel>
                         <Button Style="{DynamicResource ModeButton}" Click="OpenModeMenu" Margin="0,0,8,0" ToolTip="Change focus mode">
                             <StackPanel Orientation="Horizontal">
@@ -267,8 +326,9 @@
                             <Button Style="{DynamicResource IconButton}" Content="&#xE713;" ToolTip="Settings"
                                     AutomationProperties.Name="Settings" Click="OpenSettings"/>
                         </StackPanel>
+                        <Button x:Name="ClearBeside" DockPanel.Dock="Right" Style="{DynamicResource ClearBesideButton}" Content="Clear all" Click="ClearAll" Visibility="Collapsed"/>
                         <Grid>
-                            <TextBox x:Name="CommandBox" Text="{Binding CommandText, UpdateSourceTrigger=PropertyChanged}" PreviewKeyDown="CommandKey"
+                            <TextBox x:Name="CommandBox" Style="{DynamicResource CommandInput}" Text="{Binding CommandText, UpdateSourceTrigger=PropertyChanged}" PreviewKeyDown="CommandKey"
                                      AutomationProperties.Name="Type a command"/>
                             <TextBlock Style="{DynamicResource CommandHint}" Text="Try “mute Karl for 15 minutes”"/>
                         </Grid>
@@ -282,16 +342,16 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
             </ScrollViewer>
-            <Grid>
+            <Grid x:Name="ListArea">
                 <Grid x:Name="Listing">
                 <local:ThemeBox Style="{DynamicResource EmptyBox}" Visibility="{Binding IsEmpty, Converter={StaticResource ShowIf}}">
                     <TextBlock Style="{DynamicResource BodyText}" Text="No new notifications"/>
                 </local:ThemeBox>
-                <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto" Focusable="False" Padding="0,0,8,0" ScrollChanged="Scrolled">
+                <ScrollViewer x:Name="Scroller" Margin="{DynamicResource ListEdge}" VerticalScrollBarVisibility="Auto" Focusable="False" Padding="0,0,8,0" ScrollChanged="Scrolled">
                     <ItemsControl x:Name="GroupList" ItemsSource="{Binding Groups}" Focusable="False"/>
                 </ScrollViewer>
                 </Grid>
-                <DockPanel x:Name="Finding" Visibility="Collapsed">
+                <DockPanel x:Name="Finding" Margin="{DynamicResource FindRoom}" Visibility="Collapsed">
                     <local:ThemeBox DockPanel.Dock="Top" Style="{DynamicResource MusicBox}" Margin="0,0,8,8">
                         <StackPanel>
                             <DockPanel>

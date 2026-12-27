@@ -6,10 +6,13 @@
     <ItemsControl x:Name="List" VerticalAlignment="Bottom" Margin="{StaticResource PanelMargin}" Focusable="False">
         <ItemsControl.ItemTemplate>
             <DataTemplate DataType="{x:Type local:CardVm}">
+                <StackPanel>
+                <local:FaceStrip Style="{DynamicResource FaceBox}" IsHitTestVisible="False"/>
                 <local:ThemeBox Style="{DynamicResource BannerBox}" MouseLeftButtonUp="MessageClicked" ToolTip="Click to reply" Cursor="Hand">
                     <local:CardView IsPopUp="True" TextHeight="58" Look="{Binding PopUp, Source={x:Static local:Looks.Now}}"
                                     Close="Remove" Reply="StartReply" Send="SendReply" Cancelled="CancelReply" ReplyOpened="ReplyOpened"/>
                 </local:ThemeBox>
+                </StackPanel>
             </DataTemplate>
         </ItemsControl.ItemTemplate>
     </ItemsControl>

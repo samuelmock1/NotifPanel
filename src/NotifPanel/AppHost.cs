@@ -78,7 +78,8 @@ public sealed class AppHost : IDisposable
         _soon = new DispatcherTimer(DispatcherPriority.Background, _dispatcher) { Interval = TimeSpan.FromMilliseconds(400) };
         _soon.Tick += (_, _) => Apply();
         _second = new DispatcherTimer(TimeSpan.FromSeconds(1), DispatcherPriority.Background, (_, _) => EverySecond(), _dispatcher);
-        Center.Changed += () => PanelVm.Show(Center.Visible, Settings.Order, Settings.CollapsedApps, Center.IsUrgent, Center.IsPinned);
+        Center.Changed += () => PanelVm.Show(Center.Visible, Settings.Order, Settings.CollapsedApps, Center.IsUrgent, Center.IsPinned,
+            Settings.FoldGroupChats ? IsChatCollapsed : null);
         Center.Changed += () => Banners.Sync(Center.All);
         Hotkey.Pressed += KeyPressed;
         Hotkey.NotificationsPressed += TogglePanel;
@@ -126,6 +127,7 @@ public sealed class AppHost : IDisposable
         if (PanelVm.Find(card.Notice.Key) is { } here)
         {
             SetCollapsed(PanelVm.Groups.FirstOrDefault(g => g.Cards.Contains(here))?.App ?? here.App, false);
+            ShowChatOf(here);
             if (here.CanReply) (here.ReplyNote, here.IsReplying) = ("", true);
             Panel.SlideIn();
             Panel.Reveal(here);
@@ -137,7 +139,7 @@ public sealed class AppHost : IDisposable
     public void TryPopUps()
     {
         Panel.SlideOut();
-        var (app, title, text) = Random.Shared.Next(3) switch { 0 => ("Instagram", "Weekend Plans", "Jake: who's driving on Saturday?"), 1 => ("Messages", "Mum", "Are you coming for dinner on Sunday?"), _ => ("Discord", "Maya", "anyone on tonight?") };
+        var (app, title, text) = Random.Shared.Next(3) switch { 0 => ("Instagram", "Weekend plans with Negative Dogs", "Anish: who's driving on Saturday?"), 1 => ("Messages", "Mum", "Are you coming for dinner on Sunday?"), _ => ("Discord", "Eli", "anyone on tonight?") };
         Banners.Pop(new() { Key = "try-" + Guid.NewGuid().ToString("N"), SourceApp = NoticeParser.Own, App = app, Title = title, Text = text, Time = DateTimeOffset.Now, IsDemo = true });
     }
 
@@ -429,7 +431,7 @@ public sealed class AppHost : IDisposable
             for (var i = 0; isPhone && i < 30 && phone is { IsConnected: false }; i++) await Task.Delay(500);
             if (isPhone) await Task.Delay(3000);
             var note = "Up to date.";
-            if (isPhone && phone is { IsConnected: false }) note = "Your iPhone isn't connected. Bring it close and unlock it, then try again.";
+            if (isPhone && phone is { IsConnected: false }) note = "Your iPhone isn't connected yet. Bring it close and unlock it; it then connects by itself.";
             else if (isPhone && phone is { ResentCount: 0 } && System.Diagnostics.Process.GetProcessesByName("PhoneExperienceHost").Length > 0)
             {
                 note = "Your iPhone didn't send older notifications again. Phone Link is open, which can prevent that.";
@@ -554,6 +556,21 @@ public sealed class AppHost : IDisposable
         Apply();
     }
 
+    private bool IsChatCollapsed(string name) => Settings.CollapsedChats.Contains(name, StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>The same for one Instagram group chat.</summary>
+    public void SetChatCollapsed(string name, bool collapsed)
+    {
+        Settings.CollapsedChats.RemoveAll(c => c.Equals(name, StringComparison.OrdinalIgnoreCase));
+        if (collapsed) Settings.CollapsedChats.Add(name);
+        Apply();
+    }
+
+    private void ShowChatOf(CardVm card)
+    {
+        if (GroupChats.Name(card.Notice) is { } name && IsChatCollapsed(name)) SetChatCollapsed(name, false);
+    }
+
     public void SetMode(string id) { (Settings.ActiveModeId, Settings.ModeBeforeGame) = (id, null); Banners.Clear(keepReplies: true); Apply(); }
 
     public bool DoNotDisturb => Settings.ActiveModeId == FocusMode.DoNotDisturbId;
@@ -574,6 +591,7 @@ public sealed class AppHost : IDisposable
         // One part for each minute up to 15, otherwise fifteen equal parts.
         PanelVm.MuteBar = Settings.MutedUntil is { } until && until > DateTimeOffset.UtcNow
             ? Enumerable.Range(0, 15).Select(i => (until - DateTimeOffset.UtcNow).TotalMinutes > i * Math.Max(1, _muteLength / 15.0)).ToList() : [];
+        (PanelVm.MuteLeft, PanelVm.MuteTime) = (Mute.Part(_muteLength), Mute.Label);
         PanelVm.TimerText = Timer.Label.Length > 0 ? $"Timer, {Timer.Label}" : "";
         PanelVm.ModeText = $"Mode: {Settings.ActiveMode.Name}";
         PanelVm.ShowMutes(TimedMutes);
@@ -583,7 +601,7 @@ public sealed class AppHost : IDisposable
         PanelVm.OrderText = Menus.OrderName(Settings.Order);
         Tray.Update();
         Banners.UpdateStatus(!Settings.Banners ? new("", 0, 0, "") : new(Mute.IsMuted ? Mute.Label : "",
-            Mute.IsMuted ? Math.Clamp((Settings.MutedUntil!.Value - DateTimeOffset.UtcNow).TotalMinutes / Math.Max(1, _muteLength), 0, 1) : 0, PanelVm.Unseen, PanelVm.Problem));
+            Mute.Part(_muteLength), PanelVm.Unseen, PanelVm.Problem));
     }
 
     public void SendDemo() => (_source as DemoSource)?.SendOne();
@@ -676,6 +694,7 @@ public sealed class AppHost : IDisposable
         if (now.ReplyText.Length == 0) now.ReplyText = text;
         now.IsReplying = true;
         now.ReplyNote = note;
+        ShowChatOf(card);
         SetCollapsed(card.App, false); // Or the reply would be out of sight.
     }
 

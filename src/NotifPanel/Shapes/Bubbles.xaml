@@ -21,14 +21,14 @@
             <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=local:CardView}}" Value="True"><Setter Property="Opacity" Value="1"/></DataTrigger>
             <DataTrigger Binding="{Binding IsPopUp, RelativeSource={RelativeSource AncestorType=local:CardView}}" Value="True"><Setter Property="Opacity" Value="1"/></DataTrigger>
             <DataTrigger Binding="{Binding IsReplying}" Value="True"><Setter Property="Opacity" Value="1"/></DataTrigger>
-            <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter Property="Opacity" Value="1"/></Trigger>
+            <Trigger Property="local:KeyFocus.Within" Value="True"><Setter Property="Opacity" Value="1"/></Trigger>
             <!-- One line has little room: the buttons take none until they are needed. -->
             <MultiDataTrigger>
                 <MultiDataTrigger.Conditions>
                     <Condition Binding="{Binding Look, RelativeSource={RelativeSource AncestorType=local:CardView}}" Value="Compact"/>
                     <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=local:CardView}}" Value="False"/>
                     <Condition Binding="{Binding IsPopUp, RelativeSource={RelativeSource AncestorType=local:CardView}}" Value="False"/>
-                    <Condition Binding="{Binding IsKeyboardFocusWithin, RelativeSource={RelativeSource Self}}" Value="False"/>
+                    <Condition Binding="{Binding Path=(local:KeyFocus.Within), RelativeSource={RelativeSource Self}}" Value="False"/>
                     <Condition Binding="{Binding IsReplying}" Value="False"/>
                 </MultiDataTrigger.Conditions>
                 <Setter Property="MaxWidth" Value="0"/>

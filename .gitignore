@@ -10,3 +10,7 @@ TestResults/
 share/
 backup/
 github/
+# Pictures for four themes. Not public until their licences are confirmed; the app builds without them.
+src/NotifPanel/Art/
+theme-pack/anime/**/*.jpg
+theme-pack/anime/**/*.png

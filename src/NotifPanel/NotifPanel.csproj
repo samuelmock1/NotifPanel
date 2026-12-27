@@ -9,7 +9,7 @@
     <!-- The manifest sets the monitor scaling mode because this is a WPF app; Windows Forms only draws the tray icon. -->
     <NoWarn>$(NoWarn);WFO0003</NoWarn>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>1.1.1</Version>
+    <Version>1.2.0</Version>
     <Product>NotifPanel</Product>
     <Authors>Samuel Mock</Authors>
     <Copyright>Copyright © 2026 Samuel Mock</Copyright>
@@ -24,6 +24,8 @@
   </ItemGroup>
   <ItemGroup>
     <Resource Include="Icons\*.png" />
+    <!-- Pictures for the picture themes. Without them the app has its other themes. make-app.sh decides whether they are handed out. -->
+    <Resource Include="Art\*.jpg" Condition="'$(WithoutArt)' != 'true'" />
     <Resource Include="Fonts\*.ttf" />
     <!-- The fonts' licences must travel with them -->
     <Resource Include="Fonts\*-OFL.txt" />

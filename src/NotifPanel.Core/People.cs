@@ -5,7 +5,7 @@ namespace NotifPanel.Core;
 /// <summary>Works out who a notification is from. A best guess, because Phone Link's exact format isn't known yet.</summary>
 public static partial class People
 {
-    // "Jake: who's driving?" - a short name, a colon, a space. Not "https://" or "10:30".
+    // "Anish: who's driving?" - a short name, a colon, a space. Not "https://" or "10:30".
     [GeneratedRegex(@"^\s*(?<name>[^:\r\n]{1,40}):\s+\S")]
     private static partial Regex NameThenColon();
 

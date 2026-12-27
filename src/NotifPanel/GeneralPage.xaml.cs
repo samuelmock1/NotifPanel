@@ -19,6 +19,7 @@ public partial class GeneralPage : StackPanel
         UseDemo.IsChecked = s.Source == SourceKind.Demo;
         UseWindows.IsChecked = s.Source == SourceKind.Windows;
         AlsoRemove.IsChecked = s.AlsoRemoveFromWindows;
+        FoldChats.IsChecked = s.FoldGroupChats;
         Direct.IsChecked = s.IPhoneDirect;
         HotkeyBox.Text = s.Hotkey;
         HotkeyStatus.Text = host.Hotkey.Status;
@@ -42,6 +43,7 @@ public partial class GeneralPage : StackPanel
         var s = _host.Settings;
         s.Source = UseWindows.IsChecked == true ? SourceKind.Windows : SourceKind.Demo;
         s.AlsoRemoveFromWindows = AlsoRemove.IsChecked == true;
+        s.FoldGroupChats = FoldChats.IsChecked == true;
         s.IPhoneDirect = Direct.IsChecked == true;
         s.MonitorId = MonitorBox.SelectedValue as string ?? "";
         s.Edge = LeftEdge.IsChecked == true ? PanelEdge.Left : PanelEdge.Right;
@@ -71,7 +73,7 @@ public partial class GeneralPage : StackPanel
 
     /// <summary>They are inside the app, so they travel with it even as a single file.</summary>
     internal static string Credits() => string.Join("\n\n", new[] { "Credits.txt" }.Concat(
-        new[] { "AtkinsonHyperlegible", "ChakraPetch", "IBMPlexSans", "Inter", "JetBrainsMono", "Manrope", "Nunito", "SpaceGrotesk" }.Select(f => $"Fonts/{f}-OFL.txt")).Select(file =>
+        new[] { "AlegreyaSans", "AtkinsonHyperlegible", "ChakraPetch", "Cinzel", "CormorantGaramond", "IBMPlexSans", "Inter", "JetBrainsMono", "Manrope", "Marcellus", "Nunito", "ShipporiMinchoB1", "SpaceGrotesk" }.Select(f => $"Fonts/{f}-OFL.txt")).Select(file =>
     {
         using var reader = new System.IO.StreamReader(Application.GetResourceStream(new Uri($"pack://application:,,,/{file}")).Stream);
         return reader.ReadToEnd();

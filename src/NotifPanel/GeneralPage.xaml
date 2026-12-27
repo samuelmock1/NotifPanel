@@ -20,6 +20,7 @@
     </HeaderedContentControl>
     <TextBlock x:Name="AccessResult" Style="{DynamicResource BodyText}" Margin="16,4,16,12" Visibility="Collapsed"/>
     <CheckBox x:Name="AlsoRemove" Style="{DynamicResource SwitchRow}" Content="Dismiss in Windows too" Tag="Dismissing a card also removes it from Windows' own notification centre." Click="Changed"/>
+    <CheckBox x:Name="FoldChats" Style="{DynamicResource SwitchRow}" Content="Fold Instagram group chats" Tag="Puts each group's messages under one heading. Click it to hide or show them. Groups without a name can't be recognised." Click="Changed"/>
     <HeaderedContentControl x:Name="DemoNow" Style="{DynamicResource SettingRow}" Header="Send a made-up notification">
         <Button Content="Send one" Click="SendDemo"/>
     </HeaderedContentControl>

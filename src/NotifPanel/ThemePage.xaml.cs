@@ -62,7 +62,7 @@ public partial class ThemePage : StackPanel
     {
         var s = _host.Settings;
         var now = Theme.Find(s.ThemeId, s.OwnThemes).Id;
-        var themes = _themes = Theme.BuiltIn.Concat(s.OwnThemes).Select(t => new ThemeVm(t) { IsInUse = t.Id == now }).ToList();
+        var themes = _themes = Themes.Offered.Concat(s.OwnThemes).Select(t => new ThemeVm(t) { IsInUse = t.Id == now }).ToList();
         ThemeBox.ItemsSource = themes;
         _ = Dispatcher.InvokeAsync(() => ThemeVm.DrawAsync(_host, themes), System.Windows.Threading.DispatcherPriority.Background);
         ThemeBox.SelectedValue = now;

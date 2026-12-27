@@ -46,8 +46,22 @@ public abstract class Observable : INotifyPropertyChanged
     }
 }
 
+/// <summary>A row in the list. Some themes shape it by its place.</summary>
+public abstract class RowVm : Observable
+{
+    private int _turn, _step;
+    /// <summary>The place in its group.</summary>
+    public int Turn { get => _turn; set { if (value == _turn) return; Set(ref _turn, value); Raise(nameof(IsOdd)); Raise(nameof(Lean)); } }
+    public bool IsOdd => Turn % 2 == 1;
+    public int Lean => Turn % 3;
+    /// <summary>The place in the whole list.</summary>
+    public int Step { get => _step; set { if (value == _step) return; Set(ref _step, value); Raise(nameof(StepWidth)); } }
+    /// <summary>A staircase: each step is wider than the one above, up to the full width.</summary>
+    public double StepWidth => Staircase.WidthOf(Step);
+}
+
 /// <summary>One notification card.</summary>
-public sealed class CardVm(Notice notice, CardVm? before = null) : Observable
+public sealed class CardVm(Notice notice, CardVm? before = null) : RowVm
 {
     public Notice Notice { get; } = notice;
     private bool _isReplying = before?.IsReplying ?? false;
@@ -59,10 +73,16 @@ public sealed class CardVm(Notice notice, CardVm? before = null) : Observable
     /// <summary>The message without line breaks, for the compact layout.</summary>
     public string OneLine => Text.ReplaceLineEndings(" ");
     public string Title => Notice.Title.Length > 0 ? Notice.Title : Notice.App;
-    public string Text => Notice.Subtitle.Length > 0 ? $"{Notice.Subtitle}\n{Notice.Text}" : Notice.Text;
+    public string Text => Notice.Subtitle.Length > 0 && !InChat ? $"{Notice.Subtitle}\n{Notice.Text}" : Notice.Text;
     public string Time => Notice.Time.Date == DateTime.Today ? Notice.Time.ToString("t") : Notice.Time.ToString("ddd d MMM") + ", " + Notice.Time.ToString("t");
     /// <summary>For the compact layout: the time today, or the day before that.</summary>
     public string ShortTime => Notice.Time.Date == DateTime.Today ? Notice.Time.ToString("t") : Notice.Time.ToString("d MMM");
+    /// <summary>Where the app's name isn't shown.</summary>
+    public string SideTime => Notice.BackAt == null ? ShortTime : "snoozed";
+    public System.Windows.Media.Brush StrongColour => new System.Windows.Media.SolidColorBrush(Themes.ToColour(AppColours.Strong(App)));
+    private bool _isNewestPopUp;
+    /// <summary>The last pop-up to arrive, which may be a bit bigger.</summary>
+    public bool IsNewestPopUp { get => _isNewestPopUp; set => Set(ref _isNewestPopUp, value); }
     /// <summary>For the timeline: short enough for its narrow column.</summary>
     public string RailTime => Notice.Time.Date == DateTime.Today ? Notice.Time.ToString("t").Replace(" ", "").Replace("\u202f", "").ToLowerInvariant() : Notice.Time.ToString("d MMM");
     /// <summary>Who, where and what, for the one-line pop-ups.</summary>
@@ -82,6 +102,9 @@ public sealed class CardVm(Notice notice, CardVm? before = null) : Observable
     private bool _follows, _isNew = before?.IsNew ?? true;
     /// <summary>The card above is from the same chat.</summary>
     public bool Follows { get => _follows; set => Set(ref _follows, value); }
+    private bool _inChat;
+    /// <summary>Listed under a group chat's heading.</summary>
+    public bool InChat { get => _inChat; set { if (value == _inChat) return; Set(ref _inChat, value); Raise(nameof(Text)); Raise(nameof(OneLine)); } }
     /// <summary>Not seen in the panel yet.</summary>
     public bool IsNew { get => _isNew; set => Set(ref _isNew, value); }
     public string AppAndTime => $"{App}  ·  {Time}{(Notice.BackAt == null ? "" : "  ·  snoozed")}";
@@ -101,8 +124,34 @@ public sealed class CardVm(Notice notice, CardVm? before = null) : Observable
     public string ReplyNote { get => _replyNote; set => Set(ref _replyNote, value); }
 }
 
+/// <summary>The heading of one group chat, above its cards.</summary>
+public sealed class ChatVm(string name) : RowVm
+{
+    private bool _isCollapsed;
+    private string _newest = "";
+    private IReadOnlyList<CardVm> _cards = [];
+    public string Name { get; } = name;
+    public bool IsCollapsed { get => _isCollapsed; private set => Set(ref _isCollapsed, value); }
+    public IReadOnlyList<CardVm> Cards => _cards;
+    public System.Windows.Media.ImageSource Icon => AppIcons.For("Instagram");
+    public string Count => $"  ·  {_cards.Count}";
+    public string Heading => Name + Count;
+    /// <summary>The newest message, while the others are out of sight.</summary>
+    public string Newest { get => _newest; private set => Set(ref _newest, value); }
+    public void NewIcon() => Raise(nameof(Icon));
+
+    public void Update(IReadOnlyList<CardVm> cards, bool collapsed)
+    {
+        _cards = cards;
+        IsCollapsed = collapsed;
+        Newest = collapsed ? $"{cards[0].Line.Who}: {cards[0].Line.Said}" : "";
+        Raise(nameof(Heading));
+        Raise(nameof(Count));
+    }
+}
+
 /// <summary>All cards from one app, the urgent ones, or every card when they are listed by time.</summary>
-public sealed class GroupVm(string app, string? iconName = null) : Observable
+public sealed class GroupVm(string app, string? iconName = null) : RowVm
 {
     private bool _isCollapsed;
     private bool _hasHeading = true;
@@ -112,25 +161,59 @@ public sealed class GroupVm(string app, string? iconName = null) : Observable
     public string App { get; } = app;
     public System.Windows.Media.ImageSource Icon => AppIcons.For(iconName ?? App);
     public ObservableCollection<CardVm> Cards { get; } = [];
-    /// <summary>The first of the cards: only these are drawn, until you scroll further.</summary>
-    public ObservableCollection<CardVm> Drawn { get; } = [];
+    private readonly Dictionary<string, ChatVm> _chats = new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>What is listed: cards, and headings of group chats. Cards of a folded chat are left out.</summary>
+    public IReadOnlyList<object> Rows { get; private set; } = [];
+    /// <summary>The first of the rows: only these are drawn, until you scroll further.</summary>
+    public ObservableCollection<object> Drawn { get; } = [];
+    /// <summary>Where a card is: itself, or the heading it is folded under.</summary>
+    public object RowOf(CardVm card) => Rows.Contains(card) ? card : _chats.Values.FirstOrDefault(c => c.Cards.Contains(card)) ?? (object)card;
     private bool _isInReach = true;
     /// <summary>False while it is so far down that nothing of it is drawn yet.</summary>
     public bool IsInReach { get => _isInReach; private set => Set(ref _isInReach, value); }
-    public void Draw(int count, bool inReach) { Sync(Drawn, Cards.Take(count).ToList()); IsInReach = inReach; }
+    public void Draw(int count, bool inReach) { Sync(Drawn, Rows.Take(count).ToList()); IsInReach = inReach; }
     public string Heading => $"{App}  ·  {Cards.Count}";
-    public void NewIcon() => Raise(nameof(Icon));
+    public void NewIcon() { Raise(nameof(Icon)); foreach (var c in _chats.Values) c.NewIcon(); }
     public string Count => Cards.Count.ToString("00");
     public string HeadingCapitals => $"{App.ToUpper()}   {Count}";
 
-    public void Update(IReadOnlyList<CardVm> cards)
+    /// <param name="isFolded">Which group chats are folded, or null to list every card separately.</param>
+    public void Update(IReadOnlyList<CardVm> cards, Func<string, bool>? isFolded = null)
     {
         Sync(Cards, cards);
-        for (var i = 0; i < cards.Count; i++)
-            cards[i].Follows = i > 0 && cards[i].App == cards[i - 1].App && cards[i].Title == cards[i - 1].Title;
+        ListRows(cards, isFolded);
+        for (var i = 0; i < Rows.Count; i++)
+        {
+            ((RowVm)Rows[i]).Turn = i;
+            if (Rows[i] is CardVm card)
+                card.Follows = i > 0 && Rows[i - 1] is CardVm above && card.App == above.App && card.Title == above.Title && card.InChat == above.InChat;
+        }
         Raise(nameof(Heading));
         Raise(nameof(Count));
         Raise(nameof(HeadingCapitals));
+    }
+
+    private void ListRows(IReadOnlyList<CardVm> cards, Func<string, bool>? isFolded)
+    {
+        var parts = isFolded == null ? cards.Select(c => ((string?)null, new List<CardVm> { c })).ToList() : GroupChats.Gather(cards, c => c.Notice, isFolded);
+        // While a reply is being typed nothing moves, or the box would lose the keyboard; new ones still appear at the top.
+        if (isFolded != null && cards.Any(c => c.IsReplying))
+        {
+            var before = Rows.ToList();
+            parts = parts.OrderBy(p => p.Item2.Select(c => before.IndexOf(RowOf(c))).Where(i => i >= 0).DefaultIfEmpty(-1).Min()).ToList();
+        }
+        var rows = new List<object>();
+        foreach (var (name, items) in parts)
+        {
+            foreach (var c in items) c.InChat = name != null;
+            if (name == null) { rows.AddRange(items); continue; }
+            if (!_chats.TryGetValue(name, out var chat)) _chats[name] = chat = new(name);
+            chat.Update(items, isFolded!(name));
+            rows.Add(chat);
+            if (!chat.IsCollapsed) rows.AddRange(items);
+        }
+        foreach (var gone in _chats.Where(c => !rows.Contains(c.Value)).Select(c => c.Key).ToList()) _chats.Remove(gone);
+        Rows = rows;
     }
 }
 
@@ -255,6 +338,15 @@ public sealed class PanelVm : Observable
     /// <summary>The first modes; "+2" stands for the rest.</summary>
     public IReadOnlyList<ChoiceVm> ModeBar { get => _modeBar; private set { if (!_modeBar.SequenceEqual(value)) Set(ref _modeBar, value); } }
     public IReadOnlyList<ChoiceVm> OrderBar { get => _orderBar; private set { if (!_orderBar.SequenceEqual(value)) Set(ref _orderBar, value); } }
+    private IReadOnlyList<ChoiceVm> _heroModes = [];
+    /// <summary>For the picture themes, which have room for four: the first three and the one that is on. "More" has the rest.</summary>
+    public IReadOnlyList<ChoiceVm> HeroModes { get => _heroModes; private set { if (!_heroModes.SequenceEqual(value)) Set(ref _heroModes, value); } }
+    private double _muteLeft;
+    /// <summary>How much of the mute is left, from 1 down to 0.</summary>
+    public double MuteLeft { get => _muteLeft; set => Set(ref _muteLeft, value); }
+    private string _muteTime = "";
+    /// <summary>Only the time that is left, such as "14:32 left".</summary>
+    public string MuteTime { get => _muteTime; set => Set(ref _muteTime, value); }
     /// <summary>A mute's time as a row of parts, lit while there is time left.</summary>
     public IReadOnlyList<bool> MuteBar { get => _muteBar; set { if (!_muteBar.SequenceEqual(value)) Set(ref _muteBar, value); } }
     public IReadOnlyList<TabVm> Tabs { get => _tabs; private set => Set(ref _tabs, value); }
@@ -265,6 +357,8 @@ public sealed class PanelVm : Observable
         var on = s.ActiveMode.Id;
         var modes = s.Modes.Select(m => new ChoiceVm(m.Id == FocusMode.DoNotDisturbId ? "DND" : m.Name, m.Id, m.Id == on)).ToList();
         ModeBar = modes.Count <= most ? modes : [.. modes.Take(most), new($"+{modes.Count - most}", "", modes.Skip(most).Any(m => m.IsOn))];
+        var few = FocusMode.Few(s.Modes, on, most);
+        HeroModes = [.. modes.Where(m => few.Contains(m.Id)), .. few.Count < modes.Count ? new ChoiceVm[] { new("More", "", false) } : []];
         OrderBar = [new("Newest", nameof(PanelOrder.ByTime), s.Order == PanelOrder.ByTime), new("By app", nameof(PanelOrder.ByApp), s.Order == PanelOrder.ByApp)];
     }
 
@@ -282,7 +376,7 @@ public sealed class PanelVm : Observable
     /// <returns>Whether there was more to draw.</returns>
     public bool DrawMore()
     {
-        if (Groups.Where(g => g.IsExpanded).Sum(g => g.Cards.Count) <= _drawn) return false;
+        if (Groups.Where(g => g.IsExpanded).Sum(g => g.Rows.Count) <= _drawn) return false;
         _drawn += MoreDrawn;
         ShareOut();
         return true;
@@ -299,7 +393,7 @@ public sealed class PanelVm : Observable
     /// <summary>Draw at least as far as this card, or this group, and a little further.</summary>
     public void DrawUpTo(GroupVm group, CardVm? card)
     {
-        var needed = Groups.TakeWhile(g => g != group).Where(g => g.IsExpanded).Sum(g => g.Cards.Count) + (card == null ? 0 : group.Cards.IndexOf(card)) + FirstDrawn;
+        var needed = Groups.TakeWhile(g => g != group).Where(g => g.IsExpanded).Sum(g => g.Rows.Count) + (card == null ? 0 : group.Rows.ToList().IndexOf(group.RowOf(card))) + FirstDrawn;
         if (needed <= _drawn) return;
         _drawn = needed;
         ShareOut();
@@ -308,11 +402,17 @@ public sealed class PanelVm : Observable
     private void ShareOut()
     {
         // A card being answered always stays.
-        var open = Groups.Where(g => g.IsExpanded).SelectMany(g => g.Cards).ToList();
-        var left = Math.Max(_drawn, open.FindLastIndex(c => c.IsReplying) + 1);
+        var open = Groups.Where(g => g.IsExpanded).SelectMany(g => g.Rows).ToList();
+        var step = 0;
         foreach (var g in Groups)
         {
-            var share = g.IsExpanded ? Math.Min(left, g.Cards.Count) : 0;
+            g.Step = step;
+            if (g.IsExpanded) foreach (RowVm r in g.Rows) r.Step = step++;
+        }
+        var left = Math.Max(_drawn, open.FindLastIndex(r => r is CardVm { IsReplying: true }) + 1);
+        foreach (var g in Groups)
+        {
+            var share = g.IsExpanded ? Math.Min(left, g.Rows.Count) : 0;
             g.Draw(share, left > 0);
             left -= share;
         }
@@ -356,7 +456,8 @@ public sealed class PanelVm : Observable
     public string SnoozeText { get => _snoozeText; set => Set(ref _snoozeText, value); }
     public string OrderText { get => _orderText; set => Set(ref _orderText, value); }
 
-    public void Show(IReadOnlyList<Notice> notices, PanelOrder order, IReadOnlyCollection<string> collapsed, Func<Notice, bool> isUrgent, Func<Notice, bool>? isPinned = null)
+    public void Show(IReadOnlyList<Notice> notices, PanelOrder order, IReadOnlyCollection<string> collapsed, Func<Notice, bool> isUrgent, Func<Notice, bool>? isPinned = null,
+        Func<string, bool>? isChatFolded = null)
     {
         // Keep the same card object for an unchanged notification.
         var cards = notices.Select(n =>
@@ -378,7 +479,7 @@ public sealed class PanelVm : Observable
 
         if (order == PanelOrder.ByTime)
         {
-            _everything.Update(cards.OrderByDescending(c => c.Notice.SortTime).ToList());
+            _everything.Update(cards.OrderByDescending(c => c.Notice.SortTime).ToList(), isChatFolded);
             // The same list with or without a heading, so a reply being typed isn't disturbed when an urgent one arrives.
             _everything.HasHeading = first.Count > 0;
             _everything.IsCollapsed = first.Count > 0 && Folded(_everything.App);
@@ -394,7 +495,7 @@ public sealed class PanelVm : Observable
         foreach (var g in cards.GroupBy(c => c.App, StringComparer.OrdinalIgnoreCase))
         {
             if (!_groups.TryGetValue(g.Key, out var group)) _groups[g.Key] = group = new GroupVm(g.Key);
-            group.Update(g.ToList());
+            group.Update(g.ToList(), isChatFolded);
             group.IsCollapsed = Folded(g.Key);
             groups.Add(group);
         }

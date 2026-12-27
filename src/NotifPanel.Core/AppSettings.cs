@@ -25,6 +25,10 @@ public sealed class AppSettings
     public PanelOrder Order { get; set; } = PanelOrder.ByApp;
     /// <summary>Apps whose cards are folded away under their heading.</summary>
     public List<string> CollapsedApps { get; set; } = [];
+    /// <summary>Instagram group chats get their own heading, which can be folded.</summary>
+    public bool FoldGroupChats { get; set; } = true;
+    /// <summary>Names of the group chats folded away now.</summary>
+    public List<string> CollapsedChats { get; set; } = [];
     public bool CloseOnClickAway { get; set; } = true;
     /// <summary>Dismissing a card here also removes it from Windows' notification centre.</summary>
     public bool AlsoRemoveFromWindows { get; set; }

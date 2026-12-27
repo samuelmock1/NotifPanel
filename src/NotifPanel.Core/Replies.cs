@@ -23,7 +23,7 @@ public static partial class Replies
 
     public static bool IsDiscord(string app) => app.Trim().Equals("Discord", Any);
 
-    // "Maya (#general, Game Night)": the link is for the channel, whoever writes in it.
+    // "Eli (#general, Game Night)": the link is for the channel, whoever writes in it.
     [GeneratedRegex(@"\(#[^()]+\)\s*$")] private static partial Regex DiscordChannel();
     private static string ChatTitle(string app, string title) =>
         IsDiscord(app) && DiscordChannel().Match(title) is { Success: true } m ? m.Value.Trim() : title.Trim();

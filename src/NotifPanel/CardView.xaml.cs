@@ -102,8 +102,13 @@ public partial class CardView : UserControl
         SideIcon.Opacity = follows ? 0 : 1;
         Sender.Visibility = If(bubbles && !follows);
         FullTitle.Visibility = If(!bubbles);
-        var arrow = ReplyArrow || Look == CardLook.Compact;
+        var picture = Theme.HasPicture(shape);
+        var side = picture && shape != Shape.Lotus && Look == CardLook.Standard && !IsPopUp;
+        ShowSide(shape, picture && !IsPopUp, side);
+        // The picture themes' shapes have no room for a box on every card.
+        var arrow = picture && !IsPopUp || ReplyArrow || Look == CardLook.Compact;
         OneLine.Visibility = CompactTime.Visibility = If(Look == CardLook.Compact);
+        if (side) CompactTime.Visibility = Visibility.Visible;
         var pinned = (DataContext as CardVm)?.IsPinned == true;
         PinButton.Content = pinned ? "\uE77A" : "\uE718";
         PinButton.ToolTip = pinned ? "Unpin" : "Pin for later";
@@ -119,7 +124,35 @@ public partial class CardView : UserControl
         // On a pop-up the line runs across, from the app to the time.
         BannerLine.Visibility = If(shape == Shape.Rail && IsPopUp);
         if (shape == Shape.Rail && IsPopUp) CompactTime.Visibility = Visibility.Visible;
-        AppAndTime.Visibility = If(!follows);
+        AppAndTime.Visibility = If(!follows && !side);
+    }
+
+    private (Shape Shape, bool Picture, bool Side) _sideNow;
+
+    /// <summary>For the picture themes: buttons that come when they are needed, and in most of them the icon beside the message.</summary>
+    private void ShowSide(Shape shape, bool picture, bool side)
+    {
+        if (side)
+        {
+            (SideIcon.Visibility, SmallIcon.Visibility, Sender.Visibility, FullTitle.Visibility) = (Visibility.Visible, Visibility.Collapsed, Visibility.Visible, Visibility.Collapsed);
+            (SideIcon.Width, SideIcon.Height, SideIcon.CornerRadius, SideIcon.Margin) = shape == Shape.Wisteria ? (44d, 44d, new CornerRadius(22, 22, 22, 4), new Thickness(0, 0, 10, 0))
+                : (26d, 26d, new CornerRadius(shape == Shape.Sakura ? 13 : 4), new Thickness(0, 7, 10, 0));
+        }
+        if (_sideNow == (shape, picture, side)) return;
+        _sideNow = (shape, picture, side);
+        if (!side) SideIcon.ClearValue(MarginProperty);
+        (Sender.MaxWidth, Sender.FontSize, Sender.Margin) = side ? (1000d, 14d, new Thickness(0, 0, 8, 0)) : (150d, 13d, new Thickness(4, 0, 8, 0));
+        CompactTime.SetBinding(TextBlock.TextProperty, new Binding(side ? nameof(CardVm.SideTime) : nameof(CardVm.ShortTime)));
+        CompactTime.SetResourceReference(StyleProperty, picture ? "CardTime" : "SmallText");
+        Actions.SetResourceReference(StyleProperty, IsPopUp && Theme.HasPicture(shape) ? "PlainActions" : "CardActions");
+        var below = picture && shape == Shape.Wisteria && !IsRecord;
+        if (below != (Actions.Parent == Below))
+        {
+            ((Panel)Actions.Parent).Children.Remove(Actions);
+            if (below) Below.Children.Add(Actions); else TopRow.Children.Insert(0, Actions);
+        }
+        Below.Visibility = below ? Visibility.Visible : Visibility.Collapsed;
+        if (below) Canvas.SetLeft(Actions, (DataContext as CardVm)?.CanReply == false ? -51 : -68);
     }
 
     private void CardChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e) { if (e.PropertyName is nameof(CardVm.Follows) or nameof(CardVm.IsPinned)) ShowLook(); }

@@ -14,6 +14,7 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        KeyFocus.Watch();
         // Not on this thread, which is busy while starting.
         KeyboardGivenBack = Task.Run(() => Native.GiveKeyboardBackAsync(_inFrontBefore));
         // Options for testing: --data <folder> uses separate settings; --snapshots <folder> saves pictures and exits.

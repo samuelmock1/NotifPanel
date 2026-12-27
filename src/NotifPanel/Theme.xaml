@@ -78,14 +78,14 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="B" Background="Transparent" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                    <Border x:Name="B" Background="Transparent" CornerRadius="{DynamicResource ButtonCorner}" Padding="{TemplateBinding Padding}">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="B" Property="Background" Value="{DynamicResource ButtonHover}"/>
                         </Trigger>
-                        <Trigger Property="IsKeyboardFocused" Value="True">
+                        <Trigger Property="local:KeyFocus.Shown" Value="True">
                             <Setter TargetName="B" Property="Background" Value="{DynamicResource ButtonHover}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
@@ -189,7 +189,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="ProgressBar">
                     <Grid x:Name="PART_Track">
-                        <Border CornerRadius="2" Background="{DynamicResource Line}"/>
+                        <Border CornerRadius="2" Background="{DynamicResource BarBack}"/>
                         <Border x:Name="PART_Indicator" HorizontalAlignment="Left" CornerRadius="2" Background="{TemplateBinding Foreground}"/>
                     </Grid>
                 </ControlTemplate>
@@ -311,6 +311,209 @@
     <Style x:Key="IndexStrip" TargetType="ScrollViewer"><Setter Property="Visibility" Value="Collapsed"/></Style>
     <Style x:Key="IndexTab" TargetType="Button" BasedOn="{StaticResource FlatButton}"/>
     <Style x:Key="RailLine" TargetType="Rectangle"><Setter Property="Visibility" Value="Collapsed"/></Style>
+    <!-- Buttons and words on the picture of a picture theme. Themes.cs gives PlateBack and PlateText. -->
+    <Style x:Key="HeroWords" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{DynamicResource AppFont}"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="Foreground" Value="{DynamicResource PlateText}"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style x:Key="HeroSign" TargetType="TextBlock" BasedOn="{StaticResource HeroWords}">
+        <Setter Property="FontFamily" Value="{StaticResource IconFont}"/>
+        <Setter Property="FontSize" Value="15"/>
+        <Setter Property="HorizontalAlignment" Value="Center"/>
+    </Style>
+    <Style x:Key="HeroBell" TargetType="TextBlock" BasedOn="{StaticResource HeroSign}">
+        <Setter Property="Text" Value="&#xEA8F;"/>
+        <Style.Triggers><DataTrigger Binding="{Binding IsSilent}" Value="True"><Setter Property="Text" Value="&#xE7ED;"/></DataTrigger></Style.Triggers>
+    </Style>
+    <Style x:Key="HeroSpot" TargetType="Button">
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="B" Background="Transparent" BorderBrush="Transparent" BorderThickness="2" CornerRadius="10" Margin="-2"><ContentPresenter/></Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="{DynamicResource ButtonHover}"/></Trigger>
+                        <Trigger Property="local:KeyFocus.Shown" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="HeroPlate" TargetType="Button" BasedOn="{StaticResource HeroSpot}">
+        <Setter Property="Background" Value="{DynamicResource PlateBack}"/>
+        <Setter Property="Foreground" Value="{DynamicResource PlateText}"/>
+        <Setter Property="FontFamily" Value="{DynamicResource AppFont}"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="Padding" Value="4,2"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="B" Background="{TemplateBinding Background}" BorderBrush="Transparent" BorderThickness="1.5" CornerRadius="9" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource Line}"/></Trigger>
+                        <Trigger Property="local:KeyFocus.Shown" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <!-- Looks 22 high, but can be clicked over its whole height -->
+    <Style x:Key="HeroLowPlate" TargetType="Button" BasedOn="{StaticResource HeroPlate}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid Background="Transparent">
+                        <Border x:Name="B" Background="{TemplateBinding Background}" BorderBrush="Transparent" BorderThickness="1.5" CornerRadius="9" Padding="7,1" VerticalAlignment="Center">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource Line}"/></Trigger>
+                        <Trigger Property="local:KeyFocus.Shown" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="HeroOrder" TargetType="Button" BasedOn="{StaticResource HeroLowPlate}">
+        <Setter Property="Content" Value="{Binding OrderText}"/>
+        <Setter Property="ContentTemplate">
+            <Setter.Value>
+                <DataTemplate>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{DynamicResource HeroWords}" Text="{Binding}"/>
+                        <TextBlock Style="{DynamicResource HeroSign}" FontSize="8" Text="&#xE70D;" Margin="6,1,0,0"/>
+                    </StackPanel>
+                </DataTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="HeroBattery" TargetType="ContentControl">
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Content" Value="{Binding PhoneBatteryText}"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <Border Background="{DynamicResource PlateBack}" CornerRadius="9" Padding="8.5,2.5" Margin="0,0,6,0">
+                        <TextBlock Style="{DynamicResource HeroWords}"><Run Text="iPhone "/><Run x:Name="Percent" Text="{Binding PhoneBatteryText, Mode=OneWay}"/></TextBlock>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers><DataTrigger Binding="{Binding PhoneBatteryText}" Value=""><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers>
+    </Style>
+    <Style x:Key="HeroModes" TargetType="ItemsControl">
+        <Setter Property="ItemsPanel"><Setter.Value><ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate></Setter.Value></Setter>
+        <Setter Property="ItemTemplate"><Setter.Value><DataTemplate><Button Style="{DynamicResource HeroMode}"/></DataTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="HeroMode" TargetType="Button" BasedOn="{StaticResource HeroPlate}">
+        <Setter Property="Margin" Value="2,0"/>
+        <Setter Property="ToolTip" Value="{Binding Name, StringFormat=Focus mode: {0}}"/>
+        <Setter Property="AutomationProperties.Name" Value="{Binding Name, StringFormat=Focus mode: {0}}"/>
+        <Setter Property="Content" Value="{Binding Name}"/>
+        <Setter Property="ContentTemplate"><Setter.Value><DataTemplate><TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis"/></DataTemplate></Setter.Value></Setter>
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsOn}" Value="True">
+                <Setter Property="Background" Value="{DynamicResource Accent}"/><Setter Property="Foreground" Value="{DynamicResource OwnText}"/><Setter Property="FontWeight" Value="Bold"/>
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+    <!-- Something drawn, with its sign on it and its word on a plate -->
+    <Style x:Key="HeroDrawn" TargetType="Button">
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <!-- HeroView draws the ring for the keyboard, because it has to go round the drawing -->
+                    <Border Background="Transparent">
+                        <ContentPresenter x:Name="C" Opacity="0.94" RenderTransformOrigin="0.5,0.5"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="C" Property="Opacity" Value="1"/>
+                            <Setter TargetName="C" Property="RenderTransform"><Setter.Value><ScaleTransform ScaleX="1.07" ScaleY="1.07"/></Setter.Value></Setter>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="HeroModesShort" TargetType="ItemsControl" BasedOn="{StaticResource HeroModes}"><Setter Property="Padding" Value="0,6"/></Style>
+    <!-- More parts that only the picture themes arrange differently -->
+    <Thickness x:Key="SideRoom">0,0,8,0</Thickness>
+    <Thickness x:Key="ListEdge">0</Thickness>
+    <Thickness x:Key="FindRoom">0</Thickness>
+    <CornerRadius x:Key="ButtonCorner">4</CornerRadius>
+    <Style x:Key="ChatPlace" TargetType="Border"/>
+    <Style x:Key="CardList" TargetType="ItemsControl"><Setter Property="Focusable" Value="False"/><Setter Property="Visibility" Value="{Binding IsExpanded, Converter={StaticResource ShowIf}}"/></Style>
+    <Style x:Key="SlipPlace" TargetType="ContentControl"><Setter Property="Focusable" Value="False"/><Setter Property="Visibility" Value="Collapsed"/></Style>
+    <Style x:Key="ClearBesideButton" TargetType="Button" BasedOn="{StaticResource FlatButton}"><Setter Property="Margin" Value="6,0,0,0"/></Style>
+    <Style x:Key="CommandInput" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}"/>
+    <Style x:Key="CardTime" TargetType="TextBlock" BasedOn="{StaticResource SmallText}"/>
+    <Style x:Key="PlainActions" TargetType="StackPanel"><Setter Property="Orientation" Value="Horizontal"/></Style>
+    <Style x:Key="FaceBox" TargetType="Border"><Setter Property="Visibility" Value="Collapsed"/></Style>
+    <!-- Above the newest pop-up. Its lower part goes behind the card, whose corners may be round. -->
+    <Style x:Key="FaceBoxOn" TargetType="Border">
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Setter Property="Height" Value="136"/>
+        <Setter Property="Margin" Value="0,8,0,-40"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Style.Triggers>
+            <MultiDataTrigger>
+                <MultiDataTrigger.Conditions>
+                    <Condition Binding="{Binding IsNewestPopUp}" Value="True"/>
+                    <Condition Binding="{Binding PopUp, Source={x:Static local:Looks.Now}}" Value="Standard"/>
+                </MultiDataTrigger.Conditions>
+                <Setter Property="Visibility" Value="Visible"/>
+            </MultiDataTrigger>
+        </Style.Triggers>
+    </Style>
+    <!-- Filled with the theme's colour -->
+    <Style x:Key="SolidButton" TargetType="Button">
+        <Setter Property="Background" Value="{DynamicResource Accent}"/>
+        <Setter Property="Foreground" Value="{DynamicResource OwnText}"/>
+        <Setter Property="BorderBrush" Value="Transparent"/>
+        <Setter Property="FontWeight" Value="Bold"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="Padding" Value="16,6"/>
+        <Setter Property="MaxHeight" Value="40"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="B" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1.4" CornerRadius="{DynamicResource ButtonCorner}" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Opacity" Value="0.85"/></Trigger>
+                        <Trigger Property="local:KeyFocus.Shown" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource TextMain}"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <!-- Buttons that take the place of the time while the mouse is on a card -->
+    <Style x:Key="HiddenActions" TargetType="StackPanel">
+        <Setter Property="Orientation" Value="Horizontal"/>
+        <Setter Property="MaxWidth" Value="0"/>
+        <Setter Property="Opacity" Value="0"/>
+        <Style.Triggers>
+            <Trigger Property="local:ThemeBox.Lit" Value="True"><Setter Property="MaxWidth" Value="200"/><Setter Property="Opacity" Value="1"/></Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="HidingTime" TargetType="TextBlock" BasedOn="{StaticResource SmallText}">
+        <Setter Property="TextWrapping" Value="NoWrap"/>
+        <Style.Triggers><Trigger Property="local:ThemeBox.Lit" Value="True"><Setter Property="MaxWidth" Value="0"/><Setter Property="Opacity" Value="0"/></Trigger></Style.Triggers>
+    </Style>
+    <!-- Cards under a group chat's heading stand in a little -->
+    <Style x:Key="CardPlace" TargetType="Border">
+        <Style.Triggers><DataTrigger Binding="{Binding InChat}" Value="True"><Setter Property="Margin" Value="16,0,0,0"/></DataTrigger></Style.Triggers>
+    </Style>
     <Style x:Key="GroupBox" TargetType="StackPanel"><Setter Property="Margin" Value="0,0,0,8"/></Style>
     <Style x:Key="GroupHeading" TargetType="Border">
         <Setter Property="Margin" Value="0,0,0,4"/>
@@ -440,7 +643,7 @@
                             <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right"/>
                         </Trigger>
                         <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Row" Property="Background" Value="{DynamicResource CardHover}"/></Trigger>
-                        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Row" Property="BorderBrush" Value="{DynamicResource TextFaint}"/></Trigger>
+                        <Trigger Property="local:KeyFocus.Shown" Value="True"><Setter TargetName="Row" Property="BorderBrush" Value="{DynamicResource TextFaint}"/></Trigger>
                         <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Row" Property="Opacity" Value="0.45"/></Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -483,7 +686,7 @@
                             <Setter TargetName="Back" Property="Background" Value="{DynamicResource CardBack}"/>
                             <Setter TargetName="Mark" Property="Background" Value="{DynamicResource Accent}"/>
                         </Trigger>
-                        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Back" Property="BorderBrush" Value="{DynamicResource TextFaint}"/></Trigger>
+                        <Trigger Property="local:KeyFocus.Shown" Value="True"><Setter TargetName="Back" Property="BorderBrush" Value="{DynamicResource TextFaint}"/></Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>

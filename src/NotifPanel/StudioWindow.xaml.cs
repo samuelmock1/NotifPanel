@@ -36,11 +36,13 @@ public partial class StudioWindow : Window
         _sample = new SamplePanel(host);
         PreviewFrame.Child = _sample.View;
         Colours.ItemsSource = _colours;
-        Layout.ItemsSource = new Dictionary<Shape, string>
+        var layouts = new Dictionary<Shape, string>
         {
             [Shape.Default] = "Cards", [Shape.Rail] = "Rail: a timeline", [Shape.Islands] = "Islands: floating pieces",
             [Shape.Bubbles] = "Bubbles: like a chat", [Shape.Hud] = "HUD: like a game", [Shape.Binder] = "Binder: tabs down the side"
         };
+        foreach (var t in Themes.Offered) layouts.TryAdd(t.Shape, $"{t.Name}: with its picture");
+        Layout.ItemsSource = layouts;
         HeadFont.ItemsSource = BodyFont.ItemsSource = LabelFont.ItemsSource = Theme.Fonts;
         ListThemes(host.Settings.ThemeId);
         Closing += (_, e) =>
@@ -56,7 +58,7 @@ public partial class StudioWindow : Window
 
     private void ListThemes(string choose)
     {
-        From.ItemsSource = Theme.BuiltIn.Concat(_host.Settings.OwnThemes).ToList();
+        From.ItemsSource = Themes.Offered.Concat(_host.Settings.OwnThemes).ToList();
         From.SelectedValue = Theme.Find(choose, _host.Settings.OwnThemes).Id;
     }
 

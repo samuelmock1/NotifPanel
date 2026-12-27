@@ -26,6 +26,9 @@ public partial class PanelWindow : Window
     {
         (_host, _isWindow) = (host, asWindow);
         InitializeComponent();
+        Inside.SizeChanged += (_, _) => FitHero();
+        // Once at once, and once when all of the new theme is there.
+        Hero.ShapeChanged += () => { FitHero(); Dispatcher.BeginInvoke(FitHero, System.Windows.Threading.DispatcherPriority.Loaded); };
         ShowActivated = !host.Quiet;
         DataContext = host.PanelVm;
         if (asWindow) { PreviewTextInput += TypedAnywhere; BecomeWindow(); return; }
@@ -38,6 +41,65 @@ public partial class PanelWindow : Window
             if (!_open || IsActive || !_host.Settings.CloseOnClickAway) return;
             ClickedAway();
         });
+    }
+
+    /// <summary>In a picture theme the title and buttons are on the picture, so the ordinary ones go.</summary>
+    private void FitHero()
+    {
+        var room = Hero.Fit(Inside.ActualWidth, Inside.ActualHeight);
+        Themes.SetNarrow(Root, Inside.ActualWidth is > 0 and < 344);
+        var padding = Parts.TryFindResource("PanelPadding") is Thickness p ? p : default;
+        HeroRoom.Height = room is { } r ? Math.Max(0, r - padding.Top) : 0;
+        foreach (var part in new FrameworkElement[] { Header, ModeAndOrder })
+            if (room != null) part.Visibility = Visibility.Collapsed; else part.ClearValue(VisibilityProperty);
+        ClearBeside.Visibility = room != null && !Hero.HasClearAll ? Visibility.Visible : Visibility.Collapsed;
+        // Messages about muting and so on come straight under the picture.
+        if (Parts.Children.IndexOf(Status) < Parts.Children.IndexOf(Widgets) != (room != null))
+        {
+            Parts.Children.Remove(Status);
+            Parts.Children.Insert(Parts.Children.IndexOf(Widgets) + (room != null ? 0 : 1), Status);
+        }
+        Stem.Visibility = Hero.Shape == Shape.Lotus ? Visibility.Visible : Visibility.Collapsed;
+        StretchStem();
+        // The picture follows the panel's round corners. A window has its own.
+        var corner = _isWindow || Parts.TryFindResource("PanelCorner") is not CornerRadius c ? 0 : Math.Max(0, c.TopLeft - 1);
+        Hero.Clip = room != null && Hero.IsWide ? new RectangleGeometry(new(-5000, 0, 10000, 5000)) : room == null || corner == 0 ? null : new RectangleGeometry(new(0, 0, Inside.ActualWidth, 5000), corner, corner);
+    }
+
+    /// <summary>Lotus: the stem goes on beside the messages, to the last one or the end of what is showing.</summary>
+    private void StretchStem()
+    {
+        if (Stem.Visibility != Visibility.Visible || !Scroller.IsDescendantOf(Inside)) return;
+        double From(FrameworkElement part, double down) => part.TranslatePoint(new(0, down), Inside).Y;
+        var from = Hero.IsVisible || Header.Visibility != Visibility.Visible ? Hero.StemFoot : From(Header, Header.ActualHeight) + 2;
+        var to = IsSearching ? From(ListArea, ListArea.ActualHeight) : From(Scroller, Math.Min(Scroller.ViewportHeight, Scroller.ExtentHeight - Scroller.VerticalOffset - 24));
+        Stem.Stretch(from, Math.Max(from + 24, to));
+    }
+
+    /// <summary>The wheel moves the paper slips sideways, as long as there are more, and otherwise the whole list.</summary>
+    private void SlipsWheel(object sender, MouseWheelEventArgs e)
+    {
+        var slips = (ScrollViewer)sender;
+        e.Handled = true;
+        if (e.Delta < 0 ? slips.HorizontalOffset < slips.ScrollableWidth : slips.HorizontalOffset > 0) slips.ScrollToHorizontalOffset(slips.HorizontalOffset - e.Delta);
+        else GroupList.RaiseEvent(new MouseWheelEventArgs(e.MouseDevice, e.Timestamp, e.Delta) { RoutedEvent = MouseWheelEvent });
+    }
+
+    /// <summary>For tests: as if the mouse were on a card.</summary>
+    internal bool TestPoint(int which, bool on)
+    {
+        static IEnumerable<ThemeBox> All(DependencyObject inside)
+        {
+            for (var i = 0; i < VisualTreeHelper.GetChildrenCount(inside); i++)
+            {
+                var child = VisualTreeHelper.GetChild(inside, i);
+                if (child is ThemeBox box && ThemeBox.GetLitAfter(box) >= 0 && box.IsVisible) yield return box;
+                foreach (var more in All(child)) yield return more;
+            }
+        }
+        if (All(GroupList).ElementAtOrDefault(which) is not { } card) return false;
+        ThemeBox.SetLit(card, on);
+        return true;
     }
 
     public bool IsOpen => _open;
@@ -125,8 +187,8 @@ public partial class PanelWindow : Window
         if (_host.Quiet || !keyboard) return;
         Native.BringToFront(this);
         // So you can type a command straight away, unless a half-typed reply is waiting.
-        if (_host.PanelVm.Groups.SelectMany(g => g.Drawn).FirstOrDefault(c => c.IsReplying) is { } waiting)
-            Dispatcher.BeginInvoke(() => (Find(GroupList, waiting) as CardView)?.Box.TakeKeyboard(), System.Windows.Threading.DispatcherPriority.Loaded);
+        if (_host.PanelVm.Groups.SelectMany(g => g.Drawn).OfType<CardVm>().FirstOrDefault(c => c.IsReplying) is { } waiting)
+            Dispatcher.BeginInvoke(() => FindReply(GroupList, waiting)?.TakeKeyboard(), System.Windows.Threading.DispatcherPriority.Loaded);
         else FocusCommandBox();
     }
 
@@ -292,6 +354,8 @@ public partial class PanelWindow : Window
     }
 
     private void ClearGroup(object sender, RoutedEventArgs e) => _host.Dismiss(Vm<GroupVm>(sender).Cards.Select(c => c.Notice).ToList());
+    private void ClearChat(object sender, RoutedEventArgs e) => _host.Dismiss(Vm<ChatVm>(sender).Cards.Select(c => c.Notice).ToList());
+    private void ToggleChat(object sender, RoutedEventArgs e) => _host.SetChatCollapsed(Vm<ChatVm>(sender).Name, !Vm<ChatVm>(sender).IsCollapsed);
     private void ClearAll(object sender, RoutedEventArgs e) => _host.Dismiss(_host.Center.Visible.Where(n => !_host.Center.IsPinned(n)).ToList());
     private void OpenSettings(object sender, RoutedEventArgs e) => _host.OpenSettings();
     private void Refresh(object sender, RoutedEventArgs e) => _ = _host.RefreshAsync();
@@ -369,8 +433,8 @@ public partial class PanelWindow : Window
     private double? PlaceOf(TabVm tab)
     {
         if (GroupList.ItemContainerGenerator.ContainerFromItem(tab.Group) is not FrameworkElement group) return null;
-        if (!tab.Group.IsInReach || tab.Card != null && tab.Group.IsExpanded && !tab.Group.Drawn.Contains(tab.Card)) return null; // Further down than what is drawn.
-        var target = tab.Card == null ? group : Find(group, tab.Card) ?? group;
+        if (!tab.Group.IsInReach || tab.Card != null && tab.Group.IsExpanded && !tab.Group.Drawn.Contains(tab.Group.RowOf(tab.Card))) return null; // Further down than what is drawn.
+        var target = tab.Card == null ? group : Find(group, tab.Group.RowOf(tab.Card)) ?? group;
         return target.IsDescendantOf(Scroller) ? target.TransformToAncestor(Scroller).Transform(default).Y : null;
     }
 
@@ -384,12 +448,25 @@ public partial class PanelWindow : Window
     /// <summary>For tests.</summary>
     internal double Reach { get => Scroller.ScrollableHeight; set => Scroller.ScrollToVerticalOffset(value); }
 
+    /// <summary>Where a card is being answered: on the card, or below a row of paper slips.</summary>
+    private static ReplyBox? FindReply(DependencyObject inside, CardVm card)
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(inside); i++)
+        {
+            var child = VisualTreeHelper.GetChild(inside, i);
+            if (child is ReplyBox { IsVisible: true } box && box.DataContext == card) return box;
+            if (FindReply(child, card) is { } found) return found;
+        }
+        return null;
+    }
+
     private static FrameworkElement? Find(DependencyObject inside, object context)
     {
         for (var i = 0; i < VisualTreeHelper.GetChildrenCount(inside); i++)
         {
             var child = VisualTreeHelper.GetChild(inside, i);
-            if (child is CardView view && view.DataContext == context) return view;
+            if (child is CardView or SlipView && child is FrameworkElement view && view.DataContext == context) return view;
+            if (context is ChatVm && child is ContentPresenter heading && heading.Content == context) return heading;
             if (Find(child, context) is { } found) return found;
         }
         return null;
@@ -399,6 +476,7 @@ public partial class PanelWindow : Window
     private void Scrolled(object sender, ScrollChangedEventArgs e)
     {
         if (e.OriginalSource != Scroller) return; // The boxes to type in report their own scrolling too.
+        StretchStem();
         if ((IsInView || Scroller.VerticalOffset == 0) && Scroller.ScrollableHeight - Scroller.VerticalOffset < Scroller.ViewportHeight && _host.PanelVm.DrawMore()) return;
         if (Themes.Now.Shape != Shape.Binder) return;
         var tabs = _host.PanelVm.Tabs;

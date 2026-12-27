@@ -27,7 +27,7 @@ internal static class ReadmePictures
         Save(new DockPanel { Children = { bar, beside } }, Path.Combine(folder, "panel.png"), edge: 0);
 
         var themes = new WrapPanel { Width = 3 * 432 };
-        foreach (var theme in Theme.BuiltIn)
+        foreach (var theme in Theme.BuiltIn.Where(t => !Theme.HasPicture(t.Shape)))
             themes.Children.Add(Named(theme.Name, Shadowed(await PanelAsync(host, theme, 560, widgets: false)), new(16, 12, 16, 12)));
         Save(themes, Path.Combine(folder, "themes.png"));
 
@@ -90,10 +90,10 @@ internal static class ReadmePictures
         void Pop(string app, string title, string text) =>
             host.Banners.Pop(new() { Key = Guid.NewGuid().ToString("N"), SourceApp = "Phone Link", App = app, Title = title, Text = text, Time = DateTimeOffset.Now, IsDemo = true });
         Pop("Gmail", "Your parcel is on its way", "Estimated delivery: tomorrow");
-        Pop("Discord", "Maya", "anyone on tonight? need one more 🎮");
-        Pop("Instagram", "Weekend Plans", "Jake: who's driving on Saturday?");
+        Pop("Discord", "Eli", "anyone on tonight? need one more 🎮");
+        Pop("Instagram", "Weekend plans with Negative Dogs", "Anish: who's driving on Saturday?");
         (host.Banners as PillWindow)?.TestPoint(true);
-        (host.Banners as DockWindow)?.Open("Weekend Plans");
+        (host.Banners as DockWindow)?.Open("Weekend plans with Negative Dogs");
         await Task.Delay(500);
         var picture = Trim(Draw((FrameworkElement)VisualTreeHelper.GetChild(host.Banners, 0)));
         host.Banners.Clear();
