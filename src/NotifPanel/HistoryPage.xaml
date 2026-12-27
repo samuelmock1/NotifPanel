@@ -1,0 +1,29 @@
+<StackPanel x:Class="NotifPanel.HistoryPage"
+            xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:emoji="clr-namespace:Emoji.Wpf;assembly=Emoji.Wpf">
+    <CheckBox x:Name="Keep" Style="{DynamicResource SwitchRow}" Click="KeepChanged" Content="Keep history after a restart"
+              Tag="Your newest 1,000 messages, saved encrypted on this PC only. Switching this off deletes the saved copy."/>
+    <TextBlock Style="{DynamicResource SectionText}" Text="Search"/>
+    <DockPanel Margin="0,0,0,8">
+        <Button DockPanel.Dock="Right" Content="Clear history" Click="ClearHistory" Margin="8,0,0,0"/>
+        <TextBox x:Name="SearchBox" TextChanged="SearchChanged" AutomationProperties.Name="Search history"/>
+    </DockPanel>
+    <TextBlock x:Name="Count" Style="{DynamicResource SmallText}" Margin="0,0,0,12"/>
+    <ItemsControl x:Name="List" Focusable="False">
+        <ItemsControl.ItemTemplate>
+            <DataTemplate>
+                <Border Style="{DynamicResource CardBox}">
+                    <StackPanel>
+                        <DockPanel>
+                            <Border Style="{DynamicResource SmallAppIcon}"/>
+                            <TextBlock Style="{DynamicResource SmallText}" Text="{Binding AppAndTime}" VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <emoji:TextBlock Style="{DynamicResource StrongText}" Text="{Binding Title}"/>
+                        <emoji:TextBlock Style="{DynamicResource BodyText}" Text="{Binding Text}"/>
+                    </StackPanel>
+                </Border>
+            </DataTemplate>
+        </ItemsControl.ItemTemplate>
+    </ItemsControl>
+</StackPanel>

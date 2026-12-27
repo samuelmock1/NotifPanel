@@ -1,0 +1,18 @@
+<UserControl x:Class="NotifPanel.ReplyBox"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Focusable="False">
+    <UserControl.Resources><BooleanToVisibilityConverter x:Key="ShowIf"/></UserControl.Resources>
+    <Border Style="{DynamicResource ReplyFrame}"><StackPanel>
+        <Grid>
+            <TextBox x:Name="Input" Style="{DynamicResource ReplyInput}" Text="{Binding ReplyText, UpdateSourceTrigger=PropertyChanged}"
+                     PreviewKeyDown="KeyPressed" PreviewMouseLeftButtonDown="Pressed" GotKeyboardFocus="Typing" LostKeyboardFocus="Left"
+                     AutomationProperties.Name="Your reply"/>
+            <TextBlock Style="{DynamicResource ReplyPlaceholder}" Text="{Binding ReplyPrompt}"/>
+        </Grid>
+        <DockPanel Margin="0,6,0,0" Visibility="{Binding IsReplying, Converter={StaticResource ShowIf}}">
+            <Button DockPanel.Dock="Right" Style="{DynamicResource SendButton}" Content="Send" Click="SendClicked"
+                    ToolTip="{Binding ReplyHint}"/>
+            <TextBlock Style="{DynamicResource ReplyHintText}" Text="{Binding ReplyHint}" VerticalAlignment="Center"/>
+        </DockPanel>
+    </StackPanel></Border>
+</UserControl>

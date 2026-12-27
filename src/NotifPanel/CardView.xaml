@@ -1,0 +1,60 @@
+<UserControl x:Class="NotifPanel.CardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:NotifPanel" xmlns:emoji="clr-namespace:Emoji.Wpf;assembly=Emoji.Wpf"
+             x:Name="Me" Focusable="False">
+    <UserControl.Resources>
+        <local:TextToVisibility x:Key="ShowIfText"/>
+    </UserControl.Resources>
+    <DockPanel>
+        <!-- Rail: the time, then the icon on the line -->
+        <Grid x:Name="RailGutter" DockPanel.Dock="Left" Width="74" Visibility="Collapsed">
+            <TextBlock Style="{DynamicResource SmallText}" FontSize="11" Text="{Binding RailTime}" Width="40" HorizontalAlignment="Left" Margin="0,11,0,0"
+                       TextAlignment="Right" TextWrapping="NoWrap"/>
+            <Rectangle Style="{DynamicResource RailLine}"/>
+            <local:ThemeBox x:Name="RailIcon" Style="{DynamicResource SmallAppIcon}" Width="20" Height="20" CornerRadius="10" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,9,6,0"/>
+        </Grid>
+        <local:ThemeBox x:Name="BigIcon" DockPanel.Dock="Left" Style="{DynamicResource BigAppIcon}"/>
+        <!-- Bubbles: the icon beside the bubble -->
+        <local:ThemeBox x:Name="SideIcon" DockPanel.Dock="Left" Style="{DynamicResource SmallAppIcon}" Width="32" Height="32" CornerRadius="16" VerticalAlignment="Top" Visibility="Collapsed"/>
+        <StackPanel Style="{DynamicResource CardContent}">
+            <DockPanel>
+                <StackPanel x:Name="Actions" DockPanel.Dock="Right" Style="{DynamicResource CardActions}">
+                    <Button x:Name="SmallReply" Style="{DynamicResource SmallIconButton}" Content="&#xE97A;"
+                            Foreground="{DynamicResource Accent}" ToolTip="Reply" AutomationProperties.Name="Reply" Click="ReplyClicked"/>
+                    <Button x:Name="PinButton" Style="{DynamicResource SmallIconButton}" Click="PinClicked"/>
+                    <Button x:Name="MoreButton" Style="{DynamicResource SmallIconButton}" Content="&#xE712;"
+                            ToolTip="More" AutomationProperties.Name="More" Click="MoreClicked"/>
+                    <Button x:Name="CloseButton" Style="{DynamicResource SmallIconButton}" Content="&#xE711;"
+                            ToolTip="Dismiss" AutomationProperties.Name="Dismiss" Click="CloseClicked"/>
+                </StackPanel>
+                <TextBlock x:Name="CompactTime" DockPanel.Dock="Right" Style="{DynamicResource SmallText}" Text="{Binding ShortTime}" VerticalAlignment="Center" Margin="8,0,2,0"/>
+                <local:ThemeBox x:Name="SmallIcon" DockPanel.Dock="Left" Style="{DynamicResource SmallAppIcon}"/>
+                <DockPanel x:Name="OneLine" ToolTip="{Binding Time}">
+                    <emoji:TextBlock DockPanel.Dock="Left" Style="{DynamicResource StrongText}" Text="{Binding Title}" VerticalAlignment="Center"
+                                     MaxWidth="{StaticResource CompactNameWidth}" Margin="0,0,8,0" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                    <emoji:TextBlock Style="{DynamicResource BodyText}" Text="{Binding OneLine}" VerticalAlignment="Center"
+                                     TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                </DockPanel>
+                <DockPanel x:Name="HeaderText">
+                    <emoji:TextBlock x:Name="Sender" DockPanel.Dock="Left" Style="{DynamicResource StrongText}" FontSize="13" Text="{Binding Title}" MaxWidth="150" Margin="4,0,8,0"
+                                     VerticalAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Visibility="Collapsed"/>
+                    <TextBlock x:Name="AppAndTime" DockPanel.Dock="Left" Style="{DynamicResource CardLabel}" VerticalAlignment="Center"
+                               TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                    <Rectangle x:Name="BannerLine" Height="1" Fill="{DynamicResource Line}" Margin="10,0,2,0" Visibility="Collapsed"/>
+                </DockPanel>
+            </DockPanel>
+            <local:ThemeBox x:Name="Full" Style="{DynamicResource MessageBox}">
+                <StackPanel>
+                    <emoji:TextBlock x:Name="FullTitle" Style="{DynamicResource StrongText}" Text="{Binding Title}"/>
+                    <emoji:TextBlock Style="{DynamicResource BodyText}" Text="{Binding Text}" TextTrimming="CharacterEllipsis"
+                                     MaxHeight="{Binding TextHeight, ElementName=Me}" Visibility="{Binding Text, Converter={StaticResource ShowIfText}}"/>
+                </StackPanel>
+            </local:ThemeBox>
+            <local:ReplyBox x:Name="Box" Active="{Binding IsReplying}" Margin="0,8,4,0" Cursor="Arrow"
+                            Clicked="ReplyBoxClicked" Opened="ReplyBoxOpened" Send="ReplySent" Cancelled="ReplyCancelled"/>
+            <TextBlock Style="{DynamicResource SmallText}" Foreground="{DynamicResource Accent}" Text="{Binding ReplyNote}" Margin="0,6,0,0"
+                       Visibility="{Binding ReplyNote, Converter={StaticResource ShowIfText}}"/>
+        </StackPanel>
+    </DockPanel>
+</UserControl>

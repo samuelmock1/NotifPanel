@@ -1,0 +1,500 @@
+<!-- The default look: all colours, sizes and styles. Other themes: Core/Theme.cs has their colours, the Shapes folder their layouts. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:local="clr-namespace:NotifPanel"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+    <ResourceDictionary.MergedDictionaries>
+        <!-- Microsoft's built-in Windows 11 look for ordinary buttons, boxes and menus -->
+        <ResourceDictionary Source="pack://application:,,,/PresentationFramework.Fluent;component/Themes/Fluent.Dark.xaml"/>
+    </ResourceDictionary.MergedDictionaries>
+
+    <!-- Colours -->
+    <SolidColorBrush x:Key="PanelBack" Color="#F5202020"/>
+    <SolidColorBrush x:Key="PanelBorder" Color="#FF3D3D3D"/>
+    <SolidColorBrush x:Key="WindowBack" Color="#FF202020"/>
+    <SolidColorBrush x:Key="CardBack" Color="#FF2D2D2D"/>
+    <SolidColorBrush x:Key="CardHover" Color="#FF353535"/>
+    <SolidColorBrush x:Key="CardBorder" Color="#FF3A3A3A"/>
+    <SolidColorBrush x:Key="ButtonHover" Color="#22FFFFFF"/>
+    <SolidColorBrush x:Key="TextMain" Color="#FFFFFFFF"/>
+    <SolidColorBrush x:Key="TextSoft" Color="#FFC5C5C5"/>
+    <SolidColorBrush x:Key="TextFaint" Color="#FF9A9A9A"/>
+    <SolidColorBrush x:Key="Accent" Color="#FF60CDFF"/>
+    <SolidColorBrush x:Key="Warning" Color="#FFFCE100"/>
+    <SolidColorBrush x:Key="BatteryGood" Color="#FF4CC26A"/>
+    <SolidColorBrush x:Key="BatteryLow" Color="#FFFF6B6B"/>
+    <SolidColorBrush x:Key="Line" Color="#FF3D3D3D"/>
+    <SolidColorBrush x:Key="Own" Color="#FF60CDFF"/>
+    <SolidColorBrush x:Key="OwnText" Color="#FF101010"/>
+
+
+    <!-- Sizes -->
+    <!-- For apps without an icon -->
+    <x:Array x:Key="TileColours" Type="Color">
+        <Color>#FFE5484D</Color><Color>#FFF76B15</Color><Color>#FFB7850B</Color><Color>#FF30A46C</Color>
+        <Color>#FF12A594</Color><Color>#FF0090FF</Color><Color>#FF6E56CF</Color><Color>#FFD6409F</Color>
+    </x:Array>
+    <sys:Double x:Key="CompactNameWidth">130</sys:Double>
+    <sys:Double x:Key="PanelWidth">400</sys:Double>
+    <Thickness x:Key="PanelMargin">12</Thickness>
+    <CornerRadius x:Key="PanelCorner">8</CornerRadius>
+    <CornerRadius x:Key="CardCorner">6</CornerRadius>
+    <FontFamily x:Key="AppFont">Segoe UI Variable Text, Segoe UI</FontFamily>
+    <FontFamily x:Key="HeadFont">Segoe UI Variable Text, Segoe UI</FontFamily>
+    <FontFamily x:Key="LabelFont">Segoe UI Variable Text, Segoe UI</FontFamily>
+    <FontFamily x:Key="IconFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+
+    <!-- Text -->
+    <Style x:Key="TitleText" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{DynamicResource HeadFont}"/>
+        <Setter Property="FontSize" Value="16"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextMain}"/>
+    </Style>
+    <Style x:Key="StrongText" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{DynamicResource HeadFont}"/>
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextMain}"/>
+    </Style>
+    <Style x:Key="BodyText" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextSoft}"/>
+    </Style>
+    <Style x:Key="SmallText" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{DynamicResource LabelFont}"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextFaint}"/>
+    </Style>
+
+    <!-- Small flat buttons -->
+    <Style x:Key="FlatButton" TargetType="Button">
+        <Setter Property="Foreground" Value="{DynamicResource TextSoft}"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="Padding" Value="8,4"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="B" Background="Transparent" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="B" Property="Background" Value="{DynamicResource ButtonHover}"/>
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="B" Property="Background" Value="{DynamicResource ButtonHover}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <!-- An app's heading in the panel: click to fold its cards away -->
+    <Style x:Key="HeadingButton" TargetType="Button" BasedOn="{StaticResource FlatButton}">
+        <Setter Property="HorizontalAlignment" Value="Left"/>
+        <Setter Property="Padding" Value="4,2,8,2"/>
+    </Style>
+    <Style x:Key="GroupArrow" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource IconFont}"/>
+        <Setter Property="FontSize" Value="10"/>
+        <Setter Property="Width" Value="18"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextSoft}"/>
+        <Setter Property="Text" Value="&#xE70D;"/>
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsCollapsed}" Value="True">
+                <Setter Property="Text" Value="&#xE76C;"/>
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="IconButton" TargetType="Button" BasedOn="{StaticResource FlatButton}">
+        <Setter Property="FontFamily" Value="{StaticResource IconFont}"/>
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="Width" Value="32"/>
+        <Setter Property="Height" Value="32"/>
+        <Setter Property="Padding" Value="0"/>
+    </Style>
+    <!-- Crossed out only while pop-ups are off -->
+    <Style x:Key="BellButton" TargetType="Button" BasedOn="{StaticResource IconButton}">
+        <Setter Property="Content" Value="&#xEA8F;"/>
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsSilent}" Value="True">
+                <Setter Property="Content" Value="&#xE7ED;"/>
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="SmallIconButton" TargetType="Button" BasedOn="{StaticResource IconButton}">
+        <Setter Property="FontSize" Value="11"/>
+        <Setter Property="Width" Value="26"/>
+        <Setter Property="Height" Value="26"/>
+    </Style>
+
+    <Style x:Key="ModeButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="Padding" Value="10,4"/>
+    </Style>
+    <Style x:Key="ReplyInput" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+        <Setter Property="AcceptsReturn" Value="True"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Setter Property="MinHeight" Value="32"/>
+        <Setter Property="MaxHeight" Value="140"/>
+        <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+        <Setter Property="VerticalContentAlignment" Value="Top"/>
+    </Style>
+    <Style x:Key="ListInput" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+        <Setter Property="AcceptsReturn" Value="True"/>
+        <Setter Property="Height" Value="96"/>
+        <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+        <Setter Property="VerticalContentAlignment" Value="Top"/>
+    </Style>
+
+    <!-- Boxes -->
+    <Style x:Key="PanelBox" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource PanelBack}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource PanelBorder}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource PanelCorner}"/>
+    </Style>
+    <Style x:Key="CardBox" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource CardBack}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource CardCorner}"/>
+        <Setter Property="Padding" Value="12,8,8,10"/>
+        <Setter Property="Margin" Value="0,0,0,6"/>
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{DynamicResource CardHover}"/>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <!-- Music -->
+    <Style x:Key="MusicBox" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource CardBack}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource CardCorner}"/>
+        <Setter Property="Padding" Value="8,6"/>
+        <Setter Property="Margin" Value="0,0,0,8"/>
+    </Style>
+    <Style x:Key="HealthBar" TargetType="ProgressBar">
+        <Setter Property="Height" Value="4"/>
+        <Setter Property="Margin" Value="0,4,0,3"/>
+        <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ProgressBar">
+                    <Grid x:Name="PART_Track">
+                        <Border CornerRadius="2" Background="{DynamicResource Line}"/>
+                        <Border x:Name="PART_Indicator" HorizontalAlignment="Left" CornerRadius="2" Background="{TemplateBinding Foreground}"/>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers><DataTrigger Binding="{Binding IsHigh}" Value="True"><Setter Property="Foreground" Value="{DynamicResource BatteryLow}"/></DataTrigger></Style.Triggers>
+    </Style>
+    <Style x:Key="CoverBox" TargetType="Border">
+        <Setter Property="Width" Value="36"/>
+        <Setter Property="Height" Value="36"/>
+        <Setter Property="CornerRadius" Value="4"/>
+        <Setter Property="Margin" Value="0,0,10,0"/>
+        <Setter Property="Background">
+            <Setter.Value><ImageBrush ImageSource="{Binding Cover}" Stretch="UniformToFill"/></Setter.Value>
+        </Setter>
+    </Style>
+    <!-- Phone battery: a small battery that fills up, red when low -->
+    <Style x:Key="BatteryBar" TargetType="ProgressBar">
+        <Setter Property="Width" Value="31"/>
+        <Setter Property="Height" Value="14"/>
+        <Setter Property="Margin" Value="7,0,6,0"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Foreground" Value="{DynamicResource BatteryGood}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ProgressBar">
+                    <DockPanel>
+                        <Border DockPanel.Dock="Right" Width="2" Height="5" Margin="1,0,0,0" CornerRadius="0,1,1,0" Background="{DynamicResource TextFaint}"/>
+                        <Border BorderBrush="{DynamicResource TextFaint}" BorderThickness="1" CornerRadius="4" Padding="1.5">
+                            <Grid x:Name="PART_Track">
+                                <Border x:Name="PART_Indicator" HorizontalAlignment="Left" CornerRadius="2" Background="{TemplateBinding Foreground}"/>
+                            </Grid>
+                        </Border>
+                    </DockPanel>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsPhoneLow}" Value="True">
+                <Setter Property="Foreground" Value="{DynamicResource BatteryLow}"/>
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="BatteryText" TargetType="TextBlock" BasedOn="{StaticResource StrongText}">
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsPhoneLow}" Value="True">
+                <Setter Property="Foreground" Value="{DynamicResource BatteryLow}"/>
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+    <!-- Shown in an empty reply box -->
+    <Style x:Key="ReplyPlaceholder" TargetType="TextBlock" BasedOn="{StaticResource SmallText}">
+        <Setter Property="Margin" Value="12,0,8,0"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="TextWrapping" Value="NoWrap"/>
+        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        <Setter Property="IsHitTestVisible" Value="False"/>
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding ReplyText}" Value="">
+                <Setter Property="Visibility" Value="Visible"/>
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+    <!-- Shown in the empty command box -->
+    <Style x:Key="CommandHint" TargetType="TextBlock" BasedOn="{StaticResource SmallText}">
+        <Setter Property="Margin" Value="12,0,0,0"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="IsHitTestVisible" Value="False"/>
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding CommandText}" Value="">
+                <Setter Property="Visibility" Value="Visible"/>
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+    <!-- App icons -->
+    <Style x:Key="SmallAppIcon" TargetType="Border">
+        <Setter Property="Width" Value="18"/>
+        <Setter Property="Height" Value="18"/>
+        <Setter Property="CornerRadius" Value="4"/>
+        <Setter Property="Margin" Value="0,0,8,0"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="RenderOptions.BitmapScalingMode" Value="HighQuality"/>
+        <Setter Property="Background">
+            <Setter.Value><ImageBrush ImageSource="{Binding Icon}" Stretch="UniformToFill"/></Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="BigAppIcon" TargetType="Border" BasedOn="{StaticResource SmallAppIcon}">
+        <Setter Property="Width" Value="48"/>
+        <Setter Property="Height" Value="48"/>
+        <Setter Property="CornerRadius" Value="11"/>
+        <Setter Property="Margin" Value="0,4,12,0"/>
+        <Setter Property="VerticalAlignment" Value="Top"/>
+    </Style>
+    <Style x:Key="BannerBox" TargetType="Border" BasedOn="{StaticResource PanelBox}">
+        <Setter Property="Padding" Value="14,8,8,12"/>
+        <Setter Property="Margin" Value="0,8,0,0"/>
+    </Style>
+    <!-- The parts of the panel that other themes arrange differently. Here most add nothing. -->
+    <BooleanToVisibilityConverter x:Key="ShowIf"/>
+    <Thickness x:Key="PanelPadding">14,10,6,10</Thickness>
+    <Style x:Key="HeaderBox" TargetType="Border"><Setter Property="Margin" Value="0,0,8,8"/></Style>
+    <Style x:Key="TopTools" TargetType="StackPanel"><Setter Property="Orientation" Value="Horizontal"/></Style>
+    <Style x:Key="BottomTools" TargetType="StackPanel"><Setter Property="Orientation" Value="Horizontal"/><Setter Property="Visibility" Value="Collapsed"/></Style>
+    <Style x:Key="LineBox" TargetType="Border"><Setter Property="Margin" Value="0,0,0,8"/></Style>
+    <Style x:Key="WeatherBox" TargetType="Border" BasedOn="{StaticResource LineBox}"/>
+    <Style x:Key="ModeRow" TargetType="Border" BasedOn="{StaticResource LineBox}"/>
+    <Style x:Key="EmptyBox" TargetType="Border"><Setter Property="HorizontalAlignment" Value="Center"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
+    <Style x:Key="CommandArea" TargetType="Border"><Setter Property="Margin" Value="0,8,8,0"/></Style>
+    <Style x:Key="SwitchLabel" TargetType="TextBlock"><Setter Property="Visibility" Value="Collapsed"/></Style>
+    <Style x:Key="ModeName" TargetType="TextBlock"><Setter Property="Text" Value="{Binding ModeText}"/></Style>
+    <Style x:Key="OrderName" TargetType="TextBlock"><Setter Property="Text" Value="{Binding OrderText}"/></Style>
+    <Style x:Key="SwitchBars" TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/></Style>
+    <Style x:Key="BarButton" TargetType="Button" BasedOn="{StaticResource FlatButton}"><Setter Property="Content" Value="{Binding Name}"/></Style>
+    <Style x:Key="DrainBar" TargetType="ItemsControl"><Setter Property="Visibility" Value="Collapsed"/></Style>
+    <Style x:Key="IndexStrip" TargetType="ScrollViewer"><Setter Property="Visibility" Value="Collapsed"/></Style>
+    <Style x:Key="IndexTab" TargetType="Button" BasedOn="{StaticResource FlatButton}"/>
+    <Style x:Key="RailLine" TargetType="Rectangle"><Setter Property="Visibility" Value="Collapsed"/></Style>
+    <Style x:Key="GroupBox" TargetType="StackPanel"><Setter Property="Margin" Value="0,0,0,8"/></Style>
+    <Style x:Key="GroupHeading" TargetType="Border">
+        <Setter Property="Margin" Value="0,0,0,4"/>
+        <Setter Property="Visibility" Value="{Binding HasHeading, Converter={StaticResource ShowIf}}"/>
+    </Style>
+    <Style x:Key="HeadingStop" TargetType="Grid"><Setter Property="Visibility" Value="Collapsed"/></Style>
+    <Style x:Key="HeadingIcon" TargetType="Border" BasedOn="{StaticResource SmallAppIcon}"/>
+    <Style x:Key="HeadingTag" TargetType="Border"/>
+    <Style x:Key="HeadingText" TargetType="TextBlock" BasedOn="{StaticResource StrongText}"><Setter Property="Text" Value="{Binding Heading}"/></Style>
+    <Style x:Key="CardContent" TargetType="StackPanel"/>
+    <Style x:Key="CardActions" TargetType="StackPanel"><Setter Property="Orientation" Value="Horizontal"/></Style>
+    <Style x:Key="CardLabel" TargetType="TextBlock" BasedOn="{StaticResource SmallText}"><Setter Property="Text" Value="{Binding AppAndTime}"/></Style>
+    <Style x:Key="MessageBox" TargetType="Border"/>
+    <Style x:Key="ReplyFrame" TargetType="Border"/>
+    <Style x:Key="SendButton" TargetType="Button" BasedOn="{StaticResource ModeButton}"/>
+    <Style x:Key="ReplyHintText" TargetType="TextBlock" BasedOn="{StaticResource SmallText}"/>
+    <local:ToFont x:Key="ToFont"/>
+    <DataTemplate x:Key="FontChoice"><TextBlock Text="{Binding}" FontFamily="{Binding Converter={StaticResource ToFont}}"/></DataTemplate>
+    <!-- Menus copy the font of the button they open from, so an icon button would turn the words into squares -->
+    <Style x:Key="AppMenu" TargetType="ContextMenu" BasedOn="{StaticResource {x:Type ContextMenu}}">
+        <Setter Property="FontFamily" Value="{DynamicResource AppFont}"/>
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextMain}"/>
+    </Style>
+    <!-- Settings: a list of pages on the left, and rows with the name and a short explanation on the left and the choice on the right -->
+    <Style x:Key="PageTitle" TargetType="TextBlock" BasedOn="{StaticResource TitleText}">
+        <Setter Property="FontSize" Value="26"/>
+        <Setter Property="Margin" Value="0,0,0,24"/>
+    </Style>
+    <Style x:Key="SectionText" TargetType="TextBlock" BasedOn="{StaticResource TitleText}">
+        <Setter Property="Margin" Value="0,36,0,10"/>
+    </Style>
+    <Style x:Key="RowName" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextMain}"/>
+    </Style>
+    <Style x:Key="RowHelp" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="12.5"/>
+        <Setter Property="LineHeight" Value="18"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Setter Property="Margin" Value="0,3,0,0"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextFaint}"/>
+        <Style.Triggers><Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed"/></Trigger></Style.Triggers>
+    </Style>
+    <!-- A numbered step in the setup guide; the number is the Tag -->
+    <Style x:Key="GuideStep" TargetType="ContentControl">
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Margin" Value="0,10,0,0"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <DockPanel>
+                        <Border DockPanel.Dock="Left" Width="26" Height="26" CornerRadius="13" VerticalAlignment="Top" Margin="0,0,12,0" BorderThickness="1.5" BorderBrush="{DynamicResource Accent}">
+                            <TextBlock Style="{DynamicResource StrongText}" FontSize="13" Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ContentPresenter Margin="0,3,0,0">
+                            <ContentPresenter.Resources><Style TargetType="Bold"><Setter Property="Foreground" Value="{DynamicResource TextMain}"/></Style></ContentPresenter.Resources>
+                        </ContentPresenter>
+                    </DockPanel>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="SettingRow" TargetType="HeaderedContentControl">
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Margin" Value="0,0,0,4"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="HeaderedContentControl">
+                    <Border Background="{DynamicResource CardBack}" CornerRadius="6" Padding="16,13" MinHeight="58">
+                        <DockPanel>
+                            <ContentPresenter DockPanel.Dock="Right" VerticalAlignment="Center" Margin="24,0,0,0"/>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Style="{DynamicResource RowName}" Text="{Binding Header, RelativeSource={RelativeSource TemplatedParent}}"/>
+                                <TextBlock Style="{DynamicResource RowHelp}" Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}, TargetNullValue=''}"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <!-- The same, with the choice underneath -->
+    <Style x:Key="SettingBlock" TargetType="HeaderedContentControl" BasedOn="{StaticResource SettingRow}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="HeaderedContentControl">
+                    <Border Background="{DynamicResource CardBack}" CornerRadius="6" Padding="16,14,16,16">
+                        <StackPanel>
+                            <TextBlock Style="{DynamicResource RowName}" Text="{Binding Header, RelativeSource={RelativeSource TemplatedParent}}"/>
+                            <TextBlock Style="{DynamicResource RowHelp}" Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}, TargetNullValue=''}"/>
+                            <ContentPresenter Margin="0,12,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <!-- An on/off switch. The whole row can be clicked. -->
+    <Style x:Key="SwitchRow" TargetType="CheckBox">
+        <Setter Property="Margin" Value="0,0,0,4"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="CheckBox">
+                    <Border x:Name="Row" Background="{DynamicResource CardBack}" BorderThickness="1" BorderBrush="Transparent" CornerRadius="6" Padding="15,12" MinHeight="58">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="24,0,0,0">
+                                <TextBlock x:Name="Word" Style="{DynamicResource RowName}" Text="Off" Width="28" VerticalAlignment="Center"/>
+                                <Border x:Name="Track" Width="42" Height="22" CornerRadius="11" BorderThickness="1" BorderBrush="{DynamicResource TextFaint}" Background="Transparent">
+                                    <Ellipse x:Name="Knob" Width="12" Height="12" Margin="4,0" HorizontalAlignment="Left" Fill="{DynamicResource TextSoft}"/>
+                                </Border>
+                            </StackPanel>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Style="{DynamicResource RowName}" Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}"/>
+                                <TextBlock Style="{DynamicResource RowHelp}" Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}, TargetNullValue=''}"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Word" Property="Text" Value="On"/>
+                            <Setter TargetName="Track" Property="Background" Value="{DynamicResource Accent}"/>
+                            <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                            <Setter TargetName="Knob" Property="Fill" Value="{DynamicResource WindowBack}"/>
+                            <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right"/>
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Row" Property="Background" Value="{DynamicResource CardHover}"/></Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Row" Property="BorderBrush" Value="{DynamicResource TextFaint}"/></Trigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Row" Property="Opacity" Value="0.45"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="PageList" TargetType="TabControl">
+        <Setter Property="TabStripPlacement" Value="Left"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TabControl">
+                    <Grid KeyboardNavigation.TabNavigation="Local">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="220"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False" Padding="12,20,8,12">
+                            <StackPanel IsItemsHost="True" KeyboardNavigation.TabIndex="1" KeyboardNavigation.DirectionalNavigation="Contained"/>
+                        </ScrollViewer>
+                        <ContentPresenter Grid.Column="1" ContentSource="SelectedContent" KeyboardNavigation.TabIndex="2"/>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="PageListItem" TargetType="TabItem">
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="AutomationProperties.Name" Value="{Binding Header, RelativeSource={RelativeSource Self}}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TabItem">
+                    <Border x:Name="Back" Background="Transparent" BorderThickness="1" BorderBrush="Transparent" CornerRadius="6" Height="40" Margin="0,0,0,2">
+                        <DockPanel>
+                            <Border x:Name="Mark" DockPanel.Dock="Left" Width="3" Height="16" CornerRadius="1.5"/>
+                            <TextBlock DockPanel.Dock="Left" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" Margin="11,0,13,0" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource TextSoft}" Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"/>
+                            <TextBlock Style="{DynamicResource RowName}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Text="{Binding Header, RelativeSource={RelativeSource TemplatedParent}}"/>
+                        </DockPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Back" Property="Background" Value="{DynamicResource ButtonHover}"/></Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="Back" Property="Background" Value="{DynamicResource CardBack}"/>
+                            <Setter TargetName="Mark" Property="Background" Value="{DynamicResource Accent}"/>
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Back" Property="BorderBrush" Value="{DynamicResource TextFaint}"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="AppWindow" TargetType="Window">
+        <Setter Property="Background" Value="{DynamicResource WindowBack}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextMain}"/>
+        <Setter Property="FontFamily" Value="{DynamicResource AppFont}"/>
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="UseLayoutRounding" Value="True"/>
+    </Style>
+</ResourceDictionary>

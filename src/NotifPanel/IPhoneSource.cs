@@ -1,0 +1,230 @@
+using System.Collections.Concurrent;
+using System.Runtime.InteropServices.WindowsRuntime;
+using System.Threading.Channels;
+using NotifPanel.Core;
+using Windows.Devices.Bluetooth;
+using Windows.Devices.Bluetooth.GenericAttributeProfile;
+using Windows.Devices.Enumeration;
+
+namespace NotifPanel;
+
+/// <summary>Reads notifications straight from an already paired iPhone over Bluetooth, without Phone Link's help.</summary>
+public sealed class IPhoneSource : INotificationSource
+{
+    private static readonly Guid Service = new("7905F431-B5CE-4E99-A40F-4B1E122D00D0");
+    private static readonly Guid Events = new("9FBF120D-6301-42D9-8C58-25E699A21DBD");
+    private static readonly Guid Control = new("69D1D8F3-45E1-49A8-9821-9BBDFDAAD9D9");
+    private static readonly Guid Answers = new("22EAC6E9-24D6-4BB5-BE44-B36ACE7C7BFB");
+    private static readonly TimeSpan Retry = TimeSpan.FromSeconds(10);
+
+    private readonly CancellationTokenSource _stop = new();
+    private readonly ConcurrentDictionary<string, string> _appNames = [];
+
+    public event Action<Notice>? Arrived;
+    public event Action<string?>? ProblemChanged;
+    /// <summary>The iPhone's battery in percent, or null once it isn't connected.</summary>
+    public event Action<int?>? BatteryChanged;
+
+    /// <summary>What the iPhone is playing, or null once it isn't connected.</summary>
+    public event Action<PhoneMusic?>? MusicChanged;
+    private GattCharacteristic? _musicButtons;
+
+    /// <summary>Counts for testing: events received, and details that couldn't be fetched.</summary>
+    public int EventCount, FailedCount;
+    /// <summary>Notifications from before connecting that the iPhone sent again.</summary>
+    public int ResentCount;
+
+    /// <summary>Whether an iPhone is connected and sending its notifications.</summary>
+    public bool IsConnected { get; private set; }
+
+    public void Start() => _ = Task.Run(RunAsync);
+    public void Remove(Notice notice) { } // Never changes anything on the phone.
+    public void Dispose() => _stop.Cancel();
+
+    private async Task RunAsync()
+    {
+        while (!_stop.IsCancellationRequested)
+        {
+            string problem;
+            try
+            {
+                problem = "Can't find your iPhone over Bluetooth. Check that Bluetooth is on and the iPhone is nearby.";
+                var selector = BluetoothLEDevice.GetDeviceSelectorFromPairingState(true);
+                foreach (var found in await DeviceInformation.FindAllAsync(selector))
+                    if (await UseAsync(found.Id)) { problem = "The iPhone disconnected. Reconnecting…"; break; }
+            }
+            catch (OperationCanceledException) when (_stop.IsCancellationRequested) { return; }
+            catch (Exception e) { problem = $"Bluetooth problem (error 0x{e.HResult:X8}). Trying again…"; }
+            IsConnected = false;
+            BatteryChanged?.Invoke(null);
+            MusicChanged?.Invoke(null);
+            ProblemChanged?.Invoke(problem);
+            try { await Task.Delay(Retry, _stop.Token); } catch (OperationCanceledException) { return; }
+        }
+    }
+
+    /// <summary>Press play or pause, next or previous on the iPhone.</summary>
+    public async Task PressAsync(MusicButton button)
+    {
+        if (_musicButtons is not { } buttons) return;
+        byte number = button switch { MusicButton.Next => 3, MusicButton.Previous => 4, _ => 2 };
+        try { await buttons.WriteValueAsync(new[] { number }.AsBuffer()); }
+        catch (Exception) { } // It disconnected or that button isn't available now.
+    }
+
+    /// <summary>Follows the iPhone's music (Apple Media Service). Everything else works without it.</summary>
+    /// <returns>Keep these for as long as changes are wanted, then dispose of the service.</returns>
+    private async Task<(GattDeviceService? Service, GattCharacteristic? Level)> WatchMusicAsync(BluetoothLEDevice device)
+    {
+        GattDeviceService? service = null;
+        GattCharacteristic? updates = null;
+        try
+        {
+            service = (await device.GetGattServicesForUuidAsync(new Guid("89D3502B-0F36-433A-8EF4-C502AD55F8DC"))).Services.FirstOrDefault();
+            if (service == null) return default;
+            await service.OpenAsync(GattSharingMode.SharedReadAndWrite);
+            updates = (await service.GetCharacteristicsForUuidAsync(new Guid("2F7CABCE-808D-411F-9A0C-BB92BA96C102"))).Characteristics.FirstOrDefault();
+            if (updates == null) return (service, null);
+            var now = new PhoneMusic("", "", false);
+            var one = new Lock();
+            updates.ValueChanged += (_, e) =>
+            {
+                lock (one) if (Ancs.ReadMusic(e.CharacteristicValue.ToArray()) is { } u)
+                {
+                    now = u.Item switch
+                    {
+                        MusicItem.Playing => now with { Playing = u.Text.StartsWith('1') },
+                        MusicItem.Artist => now with { Artist = u.Text },
+                        _ => now with { Title = u.Text }
+                    };
+                    MusicChanged?.Invoke(now);
+                }
+            };
+            await updates.WriteClientCharacteristicConfigurationDescriptorAsync(GattClientCharacteristicConfigurationDescriptorValue.Notify);
+            await updates.WriteValueAsync(new byte[] { 0, 1 }.AsBuffer()); // Player: playing or paused.
+            await updates.WriteValueAsync(new byte[] { 2, 0, 2 }.AsBuffer()); // Track: artist and title.
+            _musicButtons = (await service.GetCharacteristicsForUuidAsync(new Guid("9B3C81D8-57B1-4A8A-B8DF-0E56F7CA51C2"))).Characteristics.FirstOrDefault();
+        }
+        catch (Exception) when (!_stop.IsCancellationRequested) { }
+        return (service, updates);
+    }
+
+    /// <summary>Reads the battery now and whenever the iPhone says it changed. Notifications work without it.</summary>
+    /// <returns>Keep these for as long as changes are wanted, then dispose of the service.</returns>
+    private async Task<(GattDeviceService? Service, GattCharacteristic? Level)> WatchBatteryAsync(BluetoothLEDevice device)
+    {
+        GattDeviceService? service = null;
+        GattCharacteristic? level = null;
+        try
+        {
+            service = (await device.GetGattServicesForUuidAsync(GattServiceUuids.Battery)).Services.FirstOrDefault();
+            if (service == null) return default;
+            level = (await service.GetCharacteristicsForUuidAsync(GattCharacteristicUuids.BatteryLevel)).Characteristics.FirstOrDefault();
+            if (level == null) return (service, null);
+            void Tell(Windows.Storage.Streams.IBuffer value) { if (value.Length > 0) BatteryChanged?.Invoke(Math.Min((int)value.GetByte(0), 100)); }
+            level.ValueChanged += (_, e) => Tell(e.CharacteristicValue);
+            var now = await level.ReadValueAsync(BluetoothCacheMode.Uncached);
+            if (now.Status == GattCommunicationStatus.Success) Tell(now.Value);
+            await level.WriteClientCharacteristicConfigurationDescriptorAsync(GattClientCharacteristicConfigurationDescriptorValue.Notify);
+        }
+        catch (Exception) when (!_stop.IsCancellationRequested) { }
+        return (service, level);
+    }
+
+    /// <summary>Listens to one device until it disconnects. False if it isn't a reachable iPhone.</summary>
+    private async Task<bool> UseAsync(string id)
+    {
+        using var device = await BluetoothLEDevice.FromIdAsync(id);
+        if (device == null) return false;
+        var services = await device.GetGattServicesForUuidAsync(Service, BluetoothCacheMode.Uncached);
+        if (services.Status != GattCommunicationStatus.Success || services.Services.Count == 0) return false;
+        using var service = services.Services[0];
+        await service.OpenAsync(GattSharingMode.SharedReadAndWrite);
+        var all = (await service.GetCharacteristicsAsync(BluetoothCacheMode.Uncached)).Characteristics;
+        var events = all.FirstOrDefault(c => c.Uuid == Events);
+        var control = all.FirstOrDefault(c => c.Uuid == Control);
+        var answers = all.FirstOrDefault(c => c.Uuid == Answers);
+        if (events == null || control == null || answers == null) return false;
+
+        using var session = await GattSession.FromDeviceIdAsync(device.BluetoothDeviceId);
+        session.MaintainConnection = true;
+        using var gone = CancellationTokenSource.CreateLinkedTokenSource(_stop.Token);
+        void Changed(BluetoothLEDevice d, object _)
+        {
+            if (d.ConnectionStatus == BluetoothConnectionStatus.Disconnected) try { gone.Cancel(); } catch (ObjectDisposedException) { }
+        }
+        var queue = Channel.CreateUnbounded<AncsEvent>();
+        var pieces = Channel.CreateUnbounded<byte[]>();
+        void OnEvent(GattCharacteristic _, GattValueChangedEventArgs e)
+        {
+            if (Ancs.ParseEvent(e.CharacteristicValue.ToArray()) is not { } parsed) return;
+            Interlocked.Increment(ref EventCount);
+            if (parsed.AlreadyThere) Interlocked.Increment(ref ResentCount);
+            if (parsed.Kind != AncsEventKind.Removed) queue.Writer.TryWrite(parsed);
+        }
+        void OnAnswer(GattCharacteristic _, GattValueChangedEventArgs e) => pieces.Writer.TryWrite(e.CharacteristicValue.ToArray());
+
+        Task<(GattDeviceService? Service, GattCharacteristic? Level)>? battery = null, music = null;
+        device.ConnectionStatusChanged += Changed;
+        answers.ValueChanged += OnAnswer;
+        events.ValueChanged += OnEvent;
+        try
+        {
+            // Answers first, so none is missed once events start.
+            const GattClientCharacteristicConfigurationDescriptorValue notify = GattClientCharacteristicConfigurationDescriptorValue.Notify;
+            // Off and on again: a fresh sign-up makes the iPhone resend what is still in its notification centre.
+            await events.WriteClientCharacteristicConfigurationDescriptorAsync(GattClientCharacteristicConfigurationDescriptorValue.None);
+            if (await answers.WriteClientCharacteristicConfigurationDescriptorAsync(notify) != GattCommunicationStatus.Success ||
+                await events.WriteClientCharacteristicConfigurationDescriptorAsync(notify) != GattCommunicationStatus.Success) return false;
+            IsConnected = true;
+            ProblemChanged?.Invoke(null);
+            battery = WatchBatteryAsync(device); // Not waited for, so it can't hold up notifications.
+            music = WatchMusicAsync(device);
+
+            async Task<Dictionary<byte, string>?> Ask(byte[] request, byte[] header, byte[] wanted)
+            {
+                for (var attempt = 0; attempt < 3; attempt++)
+                {
+                    while (pieces.Reader.TryRead(out _)) { }
+                    var answer = new AncsAnswer(header, wanted);
+                    var sent = await control.WriteValueWithResultAsync(request.AsBuffer(), GattWriteOption.WriteWithResponse);
+                    if (sent.Status == GattCommunicationStatus.ProtocolError) return null; // Already gone from the phone.
+                    using var limit = CancellationTokenSource.CreateLinkedTokenSource(gone.Token);
+                    limit.CancelAfter(TimeSpan.FromSeconds(3));
+                    try
+                    {
+                        while (true)
+                            if (answer.Add(await pieces.Reader.ReadAsync(limit.Token)) is { } done) return done;
+                    }
+                    catch (OperationCanceledException) when (!gone.IsCancellationRequested) { }
+                }
+                return null;
+            }
+
+            await foreach (var e in queue.Reader.ReadAllAsync(gone.Token))
+            {
+                var details = await Ask(Ancs.DetailsRequest(e.Uid), Ancs.DetailsHeader(e.Uid), Ancs.Wanted);
+                if (details == null) { Interlocked.Increment(ref FailedCount); continue; }
+                var app = details[Ancs.AppId];
+                if (!_appNames.TryGetValue(app, out var name))
+                {
+                    var answer = await Ask(Ancs.AppNameRequest(app), Ancs.AppNameHeader(app), [0]);
+                    name = answer?[0] is { Length: > 0 } known ? known : app.Split('.')[^1];
+                    if (answer != null) _appNames[app] = name;
+                }
+                Arrived?.Invoke(Ancs.ToNotice(details, name, e.AlreadyThere, DateTimeOffset.Now));
+            }
+        }
+        catch (OperationCanceledException) when (gone.IsCancellationRequested) { }
+        finally
+        {
+            device.ConnectionStatusChanged -= Changed;
+            answers.ValueChanged -= OnAnswer;
+            events.ValueChanged -= OnEvent;
+            _musicButtons = null;
+            foreach (var watch in new[] { battery, music })
+                if (watch != null) _ = watch.ContinueWith(b => b.Result.Service?.Dispose(), TaskContinuationOptions.OnlyOnRanToCompletion);
+        }
+        return true;
+    }
+}

@@ -1,0 +1,73 @@
+<local:PopUpWindow x:Class="NotifPanel.FeedWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:NotifPanel" xmlns:emoji="clr-namespace:Emoji.Wpf;assembly=Emoji.Wpf"
+        Title="NotifPanel kill feed">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries><ResourceDictionary Source="/PopUps/PopUps.xaml"/></ResourceDictionary.MergedDictionaries>
+            <SolidColorBrush x:Key="Backing" Color="#D108090C"/>
+            <SolidColorBrush x:Key="ReplyBack" Color="#FF16181C"/>
+            <SolidColorBrush x:Key="TextMain" Color="#FFFFFFFF"/>
+            <SolidColorBrush x:Key="TextSoft" Color="#FFE2E4E8"/>
+            <SolidColorBrush x:Key="TextFaint" Color="#FFC4C8CF"/>
+            <SolidColorBrush x:Key="Accent" Color="#FFFFC247"/>
+            <SolidColorBrush x:Key="OwnText" Color="#FF08090C"/>
+            <SolidColorBrush x:Key="Warning" Color="#FFFF8F80"/>
+            <CornerRadius x:Key="ReplyCorner">2</CornerRadius>
+            <Style x:Key="LineBox" TargetType="Border">
+                <Setter Property="Background" Value="{StaticResource Backing}"/>
+                <Setter Property="Padding" Value="9,0"/>
+                <Setter Property="MinHeight" Value="30"/>
+                <Setter Property="MaxWidth" Value="560"/>
+                <Setter Property="Margin" Value="0,0,0,3"/>
+                <Setter Property="HorizontalAlignment" Value="{Binding Side, RelativeSource={RelativeSource AncestorType=local:FeedWindow}}"/>
+            </Style>
+        </ResourceDictionary>
+    </Window.Resources>
+    <StackPanel Margin="16" TextElement.FontFamily="Bahnschrift SemiCondensed, Bahnschrift, Segoe UI" TextElement.FontSize="15">
+        <Border x:Name="NoteLine" Style="{StaticResource LineBox}" Visibility="Collapsed">
+            <TextBlock x:Name="Note" VerticalAlignment="Center" Foreground="{StaticResource Accent}"/>
+        </Border>
+        <Border x:Name="Short" Style="{StaticResource LineBox}" Visibility="Collapsed" MouseLeftButtonUp="ShortClicked" Cursor="Hand">
+            <TextBlock x:Name="ShortText" VerticalAlignment="Center" FontWeight="Bold" Foreground="{StaticResource TextMain}"/>
+        </Border>
+        <ItemsControl x:Name="List" Focusable="False">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Border x:Name="Line" MouseLeftButtonUp="MessageClicked" Cursor="Hand" ToolTip="Click to reply">
+                        <Border.Style>
+                            <Style TargetType="Border" BasedOn="{StaticResource LineBox}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsUrgent}" Value="True">
+                                        <Setter Property="BorderBrush" Value="{StaticResource Warning}"/><Setter Property="BorderThickness" Value="3,0,0,0"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding IsLeaving}" Value="True">
+                                        <DataTrigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.4"/></Storyboard></BeginStoryboard></DataTrigger.EnterActions>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <StackPanel VerticalAlignment="Center">
+                            <DockPanel MinHeight="30">
+                                <TextBlock DockPanel.Dock="Right" Text="{Binding ShortTime}" Foreground="{StaticResource TextFaint}" FontSize="13" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                                <Border DockPanel.Dock="Left" Style="{StaticResource AppPicture}"/>
+                                <TextBlock DockPanel.Dock="Left" Text="URGENT" Foreground="{StaticResource Warning}" FontWeight="Bold" Margin="0,0,8,0" VerticalAlignment="Center"
+                                           Visibility="{Binding IsUrgent, Converter={StaticResource ShowIf}}"/>
+                                <emoji:TextBlock DockPanel.Dock="Left" Text="{Binding Line.Who}" FontWeight="Bold" Foreground="{Binding NameColour}" MaxWidth="170"
+                                                 TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                <emoji:TextBlock DockPanel.Dock="Left" Text="{Binding InWhere}" Foreground="{StaticResource TextFaint}" MaxWidth="150" Margin="5,0,0,0"
+                                                 TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                <TextBlock DockPanel.Dock="Left" Text="▸" Foreground="{StaticResource TextFaint}" Margin="6,0" VerticalAlignment="Center"/>
+                                <emoji:TextBlock Text="{Binding Line.Said}" Foreground="{StaticResource TextSoft}" Margin="0,0,10,0" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                            </DockPanel>
+                            <local:ReplyBox Active="{Binding IsReplying}" Visibility="{Binding IsReplying, Converter={StaticResource ShowIf}}" Width="380" HorizontalAlignment="Left" Margin="26,2,0,8" Cursor="Arrow"
+                                            Opened="ReplyOpened" Send="SendReply" Cancelled="CancelReply"/>
+                            <TextBlock Style="{StaticResource NoteText}"/>
+                        </StackPanel>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </StackPanel>
+</local:PopUpWindow>

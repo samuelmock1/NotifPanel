@@ -1,0 +1,42 @@
+<Grid x:Class="NotifPanel.FocusPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="190"/><ColumnDefinition/></Grid.ColumnDefinitions>
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+    <CheckBox x:Name="Auto" Grid.ColumnSpan="2" Style="{DynamicResource SwitchRow}" Margin="0,0,0,24" Click="AutoChanged"
+              Content="Gaming mode by itself" Tag="Switches on while a full-screen or borderless game is open."/>
+    <StackPanel Grid.Row="1">
+        <ListBox x:Name="ModeList" DisplayMemberPath="Name" SelectionChanged="ModeChosen" AutomationProperties.Name="Focus modes"/>
+        <Button Content="New mode" Click="NewMode" Margin="0,8,0,8"/>
+        <Button x:Name="Delete" Content="Delete this mode" Click="DeleteMode"/>
+    </StackPanel>
+    <StackPanel Grid.Row="1" Grid.Column="1" Margin="28,0,0,0">
+        <TextBlock x:Name="OffText" Style="{DynamicResource BodyText}"
+                   Text="Off shows everything, apart from what your rules on the “People and rules” page hide. Choose another mode on the left to change it."/>
+        <StackPanel x:Name="Editor">
+            <TextBlock Style="{DynamicResource BodyText}" Text="Name"/>
+            <TextBox x:Name="NameBox" TextChanged="Edited" Margin="0,4,0,12" MaxLength="40" AutomationProperties.Name="Mode name"/>
+            <RadioButton x:Name="ShowOthers" Content="Show everything, except what I block below" Click="Edited"/>
+            <RadioButton x:Name="HideOthers" Content="Hide everything, except what I allow below" Click="Edited"/>
+            <CheckBox x:Name="PopUps" Content="Pop-ups are allowed in this mode" Click="Edited"/>
+            <TextBlock Style="{DynamicResource SmallText}" Margin="0,12,0,16" LineHeight="18"
+                       Text="One name per line. “Alex” also matches “Alex Carter”. If something is on two lists, people count more than apps, and blocking counts more than allowing."/>
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="16"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Style="{DynamicResource BodyText}" Text="People to let through"/>
+                    <TextBox x:Name="AllowPeople" Style="{DynamicResource ListInput}" TextChanged="Edited" Margin="0,4,0,12" AutomationProperties.Name="People to let through"/>
+                    <TextBlock Style="{DynamicResource BodyText}" Text="Apps to let through"/>
+                    <TextBox x:Name="AllowApps" Style="{DynamicResource ListInput}" TextChanged="Edited" Margin="0,4,0,12" AutomationProperties.Name="Apps to let through"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                    <TextBlock Style="{DynamicResource BodyText}" Text="People to block"/>
+                    <TextBox x:Name="BlockPeople" Style="{DynamicResource ListInput}" TextChanged="Edited" Margin="0,4,0,12" AutomationProperties.Name="People to block"/>
+                    <TextBlock Style="{DynamicResource BodyText}" Text="Apps to block"/>
+                    <TextBox x:Name="BlockApps" Style="{DynamicResource ListInput}" TextChanged="Edited" Margin="0,4,0,12" AutomationProperties.Name="Apps to block"/>
+                </StackPanel>
+            </Grid>
+            <TextBlock x:Name="AppsSeen" Style="{DynamicResource SmallText}"/>
+        </StackPanel>
+    </StackPanel>
+</Grid>

@@ -1,0 +1,316 @@
+<Window x:Class="NotifPanel.PanelWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:NotifPanel" xmlns:emoji="clr-namespace:Emoji.Wpf;assembly=Emoji.Wpf"
+        Title="NotifPanel" WindowStyle="None" AllowsTransparency="True" Background="Transparent" ResizeMode="NoResize"
+        ShowInTaskbar="False" Topmost="True" FontFamily="{DynamicResource AppFont}" UseLayoutRounding="True">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="ShowIf"/>
+        <local:TextToVisibility x:Key="ShowIfText"/>
+        <DataTemplate DataType="{x:Type local:CardVm}">
+            <local:ThemeBox Style="{DynamicResource CardBox}">
+                <local:CardView Look="{Binding Panel, Source={x:Static local:Looks.Now}}" Open="OpenCard" Close="DismissCard" Pin="PinCard" More="OpenCardMenu"
+                                Reply="StartReply" Send="SendReply" Cancelled="ReplyCancelled"/>
+            </local:ThemeBox>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type local:GroupVm}">
+            <StackPanel Style="{DynamicResource GroupBox}" Visibility="{Binding IsInReach, Converter={StaticResource ShowIf}}">
+                <local:ThemeBox Style="{DynamicResource GroupHeading}"><DockPanel>
+                    <Grid DockPanel.Dock="Left" Style="{DynamicResource HeadingStop}">
+                        <Rectangle Style="{DynamicResource RailLine}"/>
+                        <Ellipse Width="12" Height="12" HorizontalAlignment="Center" VerticalAlignment="Center" Fill="{DynamicResource WindowBack}"
+                                 Stroke="{DynamicResource Accent}" StrokeThickness="2"/>
+                    </Grid>
+                    <Button DockPanel.Dock="Right" Style="{DynamicResource FlatButton}" Content="Clear" Click="ClearGroup"
+                            ToolTip="Clear all of these"/>
+                    <Button Style="{DynamicResource HeadingButton}" Click="ToggleGroup" ToolTip="Show or hide these notifications"
+                            AutomationProperties.Name="{Binding Heading}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{DynamicResource GroupArrow}"/>
+                            <local:ThemeBox Style="{DynamicResource HeadingIcon}"/>
+                            <local:ThemeBox Style="{DynamicResource HeadingTag}">
+                                <TextBlock Style="{DynamicResource HeadingText}"/>
+                            </local:ThemeBox>
+                        </StackPanel>
+                    </Button>
+                </DockPanel></local:ThemeBox>
+                <ItemsControl ItemsSource="{Binding Drawn}" Focusable="False" Visibility="{Binding IsExpanded, Converter={StaticResource ShowIf}}"/>
+            </StackPanel>
+        </DataTemplate>
+    </Window.Resources>
+
+    <local:ThemeBox x:Name="Root" Style="{DynamicResource PanelBox}" Margin="{StaticResource PanelMargin}">
+        <Border.RenderTransform><TranslateTransform x:Name="Slide"/></Border.RenderTransform>
+        <Grid>
+        <Border Background="{DynamicResource PanelPicture}" CornerRadius="{DynamicResource PanelCorner}" IsHitTestVisible="False"/>
+        <DockPanel Margin="{DynamicResource PanelPadding}">
+            <local:ThemeBox DockPanel.Dock="Top" Style="{DynamicResource HeaderBox}">
+                <DockPanel>
+                    <StackPanel x:Name="HeaderButtons" DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button Style="{DynamicResource FlatButton}" Content="Clear all" Click="ClearAll"/>
+                        <StackPanel Style="{DynamicResource TopTools}">
+                            <Button Style="{DynamicResource IconButton}" Content="&#xE72C;" ToolTip="Refresh" AutomationProperties.Name="Refresh" Click="Refresh"/>
+                            <Button Style="{DynamicResource IconButton}" Content="&#xE721;" ToolTip="Search history"
+                                    AutomationProperties.Name="Search history" Click="OpenHistory"/>
+                            <Button Style="{DynamicResource BellButton}" ToolTip="Mute pop-ups"
+                                    AutomationProperties.Name="Mute pop-ups" Click="OpenMuteMenu"/>
+                            <Button Style="{DynamicResource IconButton}" Content="&#xE713;" ToolTip="Settings"
+                                    AutomationProperties.Name="Settings" Click="OpenSettings"/>
+                        </StackPanel>
+                    </StackPanel>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Style="{DynamicResource TitleText}" Text="Notifications"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,4,0,0" ToolTip="iPhone battery" Visibility="{Binding PhoneBatteryText, Converter={StaticResource ShowIfText}}">
+                            <TextBlock Style="{DynamicResource SmallText}" Text="iPhone" VerticalAlignment="Center"/>
+                            <ProgressBar Style="{DynamicResource BatteryBar}" Value="{Binding PhoneBattery, Mode=OneWay, TargetNullValue=0}" AutomationProperties.Name="iPhone battery"/>
+                            <TextBlock Style="{DynamicResource BatteryText}" Text="{Binding PhoneBatteryText}"/>
+                        </StackPanel>
+                    </StackPanel>
+                </DockPanel>
+            </local:ThemeBox>
+            <StackPanel x:Name="Widgets" DockPanel.Dock="Top" Margin="0,0,8,0">
+                <local:ThemeBox Style="{DynamicResource WeatherBox}" Visibility="{Binding HasWeather, Converter={StaticResource ShowIf}}">
+                    <DockPanel>
+                        <emoji:TextBlock DockPanel.Dock="Left" FontSize="24" Text="{Binding Weather.Now.Picture}" Margin="2,0,10,0" VerticalAlignment="Center"/>
+                        <StackPanel>
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Right" Style="{DynamicResource SmallText}" Text="{Binding Weather.Town}" ToolTip="{Binding Weather.Place}" VerticalAlignment="Center"/>
+                                <TextBlock Style="{DynamicResource StrongText}" Text="{Binding Weather.Now.Line}"/>
+                            </DockPanel>
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Right" Style="{DynamicResource SmallText}">
+                                    <Hyperlink Click="OpenWeatherSite" Foreground="{DynamicResource TextFaint}" Focusable="False" ToolTip="Weather data by Open-Meteo.com">Open-Meteo.com</Hyperlink>
+                                </TextBlock>
+                                <TextBlock Style="{DynamicResource SmallText}" Text="{Binding Weather.Now.Details}"/>
+                            </DockPanel>
+                        </StackPanel>
+                    </DockPanel>
+                </local:ThemeBox>
+                <local:ThemeBox Style="{DynamicResource MusicBox}" Visibility="{Binding HasAgenda, Converter={StaticResource ShowIf}}">
+                    <StackPanel>
+                        <ItemsControl ItemsSource="{Binding Agenda}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel Margin="0,1">
+                                        <TextBlock DockPanel.Dock="Left" Style="{DynamicResource SmallText}" Foreground="{DynamicResource Accent}" Text="{Binding When}"
+                                                   MinWidth="64" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                        <emoji:TextBlock Style="{DynamicResource BodyText}" Text="{Binding Title}" ToolTip="{Binding Title}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Style="{DynamicResource SmallText}" Text="{Binding AgendaNote}" Visibility="{Binding AgendaNote, Converter={StaticResource ShowIfText}}"/>
+                    </StackPanel>
+                </local:ThemeBox>
+                <ItemsControl ItemsSource="{Binding Music}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <local:ThemeBox Style="{DynamicResource MusicBox}">
+                                <DockPanel>
+                                    <Border DockPanel.Dock="Left" Style="{DynamicResource CoverBox}" Visibility="{Binding HasCover, Converter={StaticResource ShowIf}}"/>
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Button Style="{DynamicResource SmallIconButton}" Content="&#xE892;" Tag="{x:Static local:MusicButton.Previous}" Click="PressMusic" ToolTip="Previous" AutomationProperties.Name="Previous"/>
+                                        <Button Style="{DynamicResource SmallIconButton}" Content="{Binding PlayIcon}" Tag="{x:Static local:MusicButton.PlayPause}" Click="PressMusic" ToolTip="Play or pause" AutomationProperties.Name="Play or pause"/>
+                                        <Button Style="{DynamicResource SmallIconButton}" Content="&#xE893;" Tag="{x:Static local:MusicButton.Next}" Click="PressMusic" ToolTip="Next" AutomationProperties.Name="Next"/>
+                                    </StackPanel>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Style="{DynamicResource StrongText}" Text="{Binding Title}" ToolTip="{Binding Title}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Style="{DynamicResource SmallText}" Text="{Binding Line}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                                    </StackPanel>
+                                </DockPanel>
+                            </local:ThemeBox>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <local:ThemeBox Style="{DynamicResource MusicBox}" Visibility="{Binding HasHealth, Converter={StaticResource ShowIf}}">
+                    <ItemsControl ItemsSource="{Binding Health}" Focusable="False" Margin="-6,0">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="6,0" Background="Transparent" ToolTip="{Binding Tip}">
+                                    <DockPanel>
+                                        <TextBlock DockPanel.Dock="Right" Style="{DynamicResource StrongText}" FontSize="12" Text="{Binding Percent, StringFormat={}{0}%}"/>
+                                        <TextBlock Style="{DynamicResource SmallText}" FontSize="11" TextWrapping="NoWrap" VerticalAlignment="Center" Text="{Binding Name}"/>
+                                    </DockPanel>
+                                    <ProgressBar Style="{DynamicResource HealthBar}" Value="{Binding Percent, Mode=OneWay}" AutomationProperties.Name="{Binding Name}"/>
+                                    <TextBlock Style="{DynamicResource SmallText}" FontSize="10.5" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Text="{Binding Detail}"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </local:ThemeBox>
+                <local:ThemeBox Style="{DynamicResource MusicBox}" Visibility="{Binding HasCopied, Converter={StaticResource ShowIf}}">
+                    <StackPanel>
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Style="{DynamicResource FlatButton}" Content="Clear" Click="ClearCopied" ToolTip="Forget these"/>
+                            <TextBlock Style="{DynamicResource SmallText}" Text="Copied" VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <ItemsControl ItemsSource="{Binding Copied}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Style="{DynamicResource HeadingButton}" HorizontalContentAlignment="Left" Click="CopyAgain" ToolTip="Copy this again" AutomationProperties.Name="{Binding Line}">
+                                        <TextBlock Style="{DynamicResource BodyText}" Text="{Binding Line}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </local:ThemeBox>
+                <local:ThemeBox Style="{DynamicResource LineBox}" Visibility="{Binding TimerText, Converter={StaticResource ShowIfText}}">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Style="{DynamicResource FlatButton}" Content="Cancel" Click="StopTimer"/>
+                        <TextBlock Style="{DynamicResource BodyText}" Foreground="{DynamicResource Accent}" Text="{Binding TimerText}" VerticalAlignment="Center"/>
+                    </DockPanel>
+                </local:ThemeBox>
+            </StackPanel>
+            <StackPanel x:Name="Status" DockPanel.Dock="Top" Margin="0,0,8,0">
+                <!-- "Custom…" in a menu asks here -->
+                <local:ThemeBox x:Name="AskRow" Style="{DynamicResource LineBox}" Visibility="Collapsed">
+                    <StackPanel Margin="0,4,0,6">
+                        <DockPanel Margin="0,0,0,6">
+                            <Button DockPanel.Dock="Right" Style="{DynamicResource FlatButton}" Content="Cancel" Click="AskCancelled"/>
+                            <TextBlock x:Name="AskText" Style="{DynamicResource BodyText}" Foreground="{DynamicResource Accent}" VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Content="OK" Click="AskAnswered" Margin="8,0,0,0"/>
+                            <TextBox x:Name="AskBox" PreviewKeyDown="AskKey"/>
+                        </DockPanel>
+                        <TextBlock x:Name="AskNote" Style="{DynamicResource SmallText}" Margin="0,6,0,0"/>
+                    </StackPanel>
+                </local:ThemeBox>
+                <local:ThemeBox Style="{DynamicResource ModeRow}">
+                    <WrapPanel>
+                        <Button Style="{DynamicResource ModeButton}" Click="OpenModeMenu" Margin="0,0,8,0" ToolTip="Change focus mode">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{DynamicResource SwitchLabel}" Text="MODE"/>
+                                <TextBlock Style="{DynamicResource ModeName}"/>
+                                <TextBlock FontFamily="{StaticResource IconFont}" FontSize="9" Text="&#xE70D;" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{DynamicResource ModeButton}" Click="OpenOrderMenu" ToolTip="Change the order">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{DynamicResource SwitchLabel}" Text="SORT"/>
+                                <TextBlock Style="{DynamicResource OrderName}"/>
+                                <TextBlock FontFamily="{StaticResource IconFont}" FontSize="9" Text="&#xE70D;" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                    </WrapPanel>
+                </local:ThemeBox>
+                <StackPanel Style="{DynamicResource SwitchBars}">
+                    <ItemsControl ItemsSource="{Binding ModeBar}" Focusable="False" Margin="0,0,0,6">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate><DataTemplate><Button Style="{DynamicResource BarButton}" Click="PickMode"/></DataTemplate></ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <ItemsControl ItemsSource="{Binding OrderBar}" Focusable="False" HorizontalAlignment="Left" Margin="0,0,0,8">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate><DataTemplate><Button Style="{DynamicResource BarButton}" Click="PickOrder"/></DataTemplate></ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+                <local:ThemeBox Style="{DynamicResource LineBox}" Visibility="{Binding MuteText, Converter={StaticResource ShowIfText}}">
+                    <StackPanel>
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Style="{DynamicResource FlatButton}" Content="Unmute" Click="Unmute"/>
+                            <TextBlock Style="{DynamicResource BodyText}" Foreground="{DynamicResource Accent}" Text="{Binding MuteText}" VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <ItemsControl ItemsSource="{Binding MuteBar}" Style="{DynamicResource DrainBar}" Focusable="False"/>
+                    </StackPanel>
+                </local:ThemeBox>
+                <local:ThemeBox Style="{DynamicResource LineBox}" Visibility="{Binding QuietText, Converter={StaticResource ShowIfText}}">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Style="{DynamicResource FlatButton}" Content="Change" Click="OpenAlerts"/>
+                        <TextBlock Style="{DynamicResource BodyText}" Foreground="{DynamicResource Accent}" Text="{Binding QuietText}" VerticalAlignment="Center"/>
+                    </DockPanel>
+                </local:ThemeBox>
+                <ItemsControl ItemsSource="{Binding TimedMutes}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <local:ThemeBox Style="{DynamicResource LineBox}">
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Style="{DynamicResource FlatButton}" Content="Unmute" Click="EndMute"/>
+                                    <TextBlock Style="{DynamicResource BodyText}" Foreground="{DynamicResource Accent}" Text="{Binding Label}" VerticalAlignment="Center"/>
+                                </DockPanel>
+                            </local:ThemeBox>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <local:ThemeBox Style="{DynamicResource LineBox}" Visibility="{Binding SnoozeText, Converter={StaticResource ShowIfText}}">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Style="{DynamicResource FlatButton}" Content="Show now" Click="WakeAll"/>
+                        <TextBlock Style="{DynamicResource BodyText}" Foreground="{DynamicResource Accent}" Text="{Binding SnoozeText}" VerticalAlignment="Center"/>
+                    </DockPanel>
+                </local:ThemeBox>
+                <local:ThemeBox Style="{DynamicResource LineBox}" Visibility="{Binding RefreshNote, Converter={StaticResource ShowIfText}}">
+                    <StackPanel Margin="0,0,0,2">
+                        <TextBlock Style="{DynamicResource BodyText}" Foreground="{DynamicResource Accent}" Text="{Binding RefreshNote}"/>
+                        <Button Style="{DynamicResource FlatButton}" Content="Close Phone Link and refresh" HorizontalAlignment="Left" Click="RefreshWithoutPhoneLink"
+                                Visibility="{Binding PhoneLinkInTheWay, Converter={StaticResource ShowIf}}"/>
+                    </StackPanel>
+                </local:ThemeBox>
+                <local:ThemeBox Style="{DynamicResource LineBox}" Visibility="{Binding Problem, Converter={StaticResource ShowIfText}}">
+                    <StackPanel Margin="0,0,0,2">
+                        <TextBlock Style="{DynamicResource BodyText}" Foreground="{DynamicResource Warning}" Text="{Binding Problem}"/>
+                        <TextBlock Style="{DynamicResource SmallText}" Text="Open Settings, then “Notifications from”, for help."/>
+                    </StackPanel>
+                </local:ThemeBox>
+            </StackPanel>
+            <local:ThemeBox DockPanel.Dock="Bottom" Style="{DynamicResource CommandArea}">
+                <StackPanel>
+                    <TextBlock Style="{DynamicResource SmallText}" Foreground="{DynamicResource Accent}" Text="{Binding CommandNote}" Margin="2,0,0,6"
+                               Visibility="{Binding CommandNote, Converter={StaticResource ShowIfText}}"/>
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Style="{DynamicResource BottomTools}">
+                            <Button Style="{DynamicResource IconButton}" Content="&#xE72C;" ToolTip="Refresh" AutomationProperties.Name="Refresh" Click="Refresh"/>
+                            <Button Style="{DynamicResource IconButton}" Content="&#xE721;" ToolTip="Search history"
+                                    AutomationProperties.Name="Search history" Click="OpenHistory"/>
+                            <Button Style="{DynamicResource BellButton}" ToolTip="Mute pop-ups"
+                                    AutomationProperties.Name="Mute pop-ups" Click="OpenMuteMenu"/>
+                            <Button Style="{DynamicResource IconButton}" Content="&#xE713;" ToolTip="Settings"
+                                    AutomationProperties.Name="Settings" Click="OpenSettings"/>
+                        </StackPanel>
+                        <Grid>
+                            <TextBox x:Name="CommandBox" Text="{Binding CommandText, UpdateSourceTrigger=PropertyChanged}" PreviewKeyDown="CommandKey"
+                                     AutomationProperties.Name="Type a command"/>
+                            <TextBlock Style="{DynamicResource CommandHint}" Text="Try “mute Alex for 15 minutes”"/>
+                        </Grid>
+                    </DockPanel>
+                </StackPanel>
+            </local:ThemeBox>
+            <ScrollViewer DockPanel.Dock="Left" Style="{DynamicResource IndexStrip}">
+                <ItemsControl ItemsSource="{Binding Tabs}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate><Button Style="{DynamicResource IndexTab}" Click="GoToTab" ToolTip="{Binding Name}" AutomationProperties.Name="{Binding Name}"/></DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+            <Grid>
+                <local:ThemeBox Style="{DynamicResource EmptyBox}" Visibility="{Binding IsEmpty, Converter={StaticResource ShowIf}}">
+                    <TextBlock Style="{DynamicResource BodyText}" Text="No new notifications"/>
+                </local:ThemeBox>
+                <ScrollViewer x:Name="Scroller" Visibility="{Binding IsListing, Converter={StaticResource ShowIf}}" VerticalScrollBarVisibility="Auto" Focusable="False" Padding="0,0,8,0" ScrollChanged="Scrolled">
+                    <ItemsControl x:Name="GroupList" ItemsSource="{Binding Groups}" Focusable="False"/>
+                </ScrollViewer>
+                <DockPanel Visibility="{Binding IsSearching, Converter={StaticResource ShowIf}}">
+                    <local:ThemeBox DockPanel.Dock="Top" Style="{DynamicResource MusicBox}" Margin="0,0,8,8">
+                        <StackPanel>
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Style="{DynamicResource FlatButton}" Content="Back" Click="EndSearch" Margin="6,0,0,0"/>
+                                <TextBox x:Name="SearchBox" TextChanged="SearchChanged" AutomationProperties.Name="Search history"/>
+                            </DockPanel>
+                            <TextBlock x:Name="FoundCount" Style="{DynamicResource SmallText}" Margin="2,6,0,0"/>
+                        </StackPanel>
+                    </local:ThemeBox>
+                    <ScrollViewer x:Name="FoundScroller" VerticalScrollBarVisibility="Auto" Focusable="False" Padding="0,0,8,0">
+                        <ItemsControl x:Name="FoundList" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <local:ThemeBox Style="{DynamicResource CardBox}"><local:CardView Look="{Binding Panel, Source={x:Static local:Looks.Now}}" IsRecord="True"/></local:ThemeBox>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+            </Grid>
+        </DockPanel>
+        </Grid>
+    </local:ThemeBox>
+</Window>

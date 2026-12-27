@@ -1,0 +1,68 @@
+<!-- Like a game's display: cut corners, hexagon icons, one-click bars and a mute timer that drains. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:NotifPanel">
+    <local:ToCapitals x:Key="Caps"/>
+    <DataTemplate x:Key="CapsText"><TextBlock Text="{Binding Converter={StaticResource Caps}}"/></DataTemplate>
+    <Style x:Key="PanelBox" TargetType="local:ThemeBox" BasedOn="{StaticResource PanelBox}"><Setter Property="Kind" Value="Cut"/></Style>
+    <Style x:Key="BannerBox" TargetType="local:ThemeBox" BasedOn="{StaticResource BannerBox}"><Setter Property="Kind" Value="Cut"/></Style>
+    <Style x:Key="CardBox" TargetType="local:ThemeBox" BasedOn="{StaticResource CardBox}"><Setter Property="Kind" Value="Cut"/></Style>
+    <Style x:Key="MusicBox" TargetType="local:ThemeBox" BasedOn="{StaticResource MusicBox}"><Setter Property="Kind" Value="Cut"/><Setter Property="Padding" Value="10,6"/></Style>
+    <Style x:Key="SmallAppIcon" TargetType="local:ThemeBox" BasedOn="{StaticResource SmallAppIcon}"><Setter Property="Kind" Value="Hexagon"/><Setter Property="Width" Value="22"/><Setter Property="Height" Value="20"/></Style>
+    <Style x:Key="BigAppIcon" TargetType="local:ThemeBox" BasedOn="{StaticResource BigAppIcon}"><Setter Property="Kind" Value="Hexagon"/><Setter Property="Width" Value="52"/></Style>
+    <Style x:Key="HeadingIcon" TargetType="local:ThemeBox"><Setter Property="Visibility" Value="Collapsed"/></Style>
+    <Style x:Key="HeadingTag" TargetType="local:ThemeBox"><Setter Property="Kind" Value="Slant"/><Setter Property="Background" Value="{DynamicResource Accent}"/><Setter Property="Padding" Value="14,1,14,2"/></Style>
+    <Style x:Key="HeadingText" TargetType="TextBlock">
+        <Setter Property="Text" Value="{Binding HeadingCapitals}"/>
+        <Setter Property="FontFamily" Value="{DynamicResource LabelFont}"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="Foreground" Value="{DynamicResource OwnText}"/>
+    </Style>
+    <Style x:Key="TitleText" TargetType="TextBlock" BasedOn="{StaticResource TitleText}"><Setter Property="FontFamily" Value="{DynamicResource LabelFont}"/><Setter Property="FontSize" Value="18"/></Style>
+    <Style x:Key="CardLabel" TargetType="TextBlock" BasedOn="{StaticResource SmallText}"><Setter Property="Text" Value="{Binding AppAndTime, Converter={StaticResource Caps}}"/></Style>
+    <Style x:Key="FlatButton" TargetType="Button" BasedOn="{StaticResource FlatButton}"><Setter Property="FontFamily" Value="{DynamicResource LabelFont}"/><Setter Property="ContentTemplate" Value="{StaticResource CapsText}"/></Style>
+    <Style x:Key="ModeRow" TargetType="Border"><Setter Property="Visibility" Value="Collapsed"/></Style>
+    <Style x:Key="SwitchBars" TargetType="StackPanel"/>
+    <Style x:Key="BarButton" TargetType="Button">
+        <Setter Property="Content" Value="{Binding Name}"/>
+        <Setter Property="ContentTemplate" Value="{StaticResource CapsText}"/>
+        <Setter Property="FontFamily" Value="{DynamicResource LabelFont}"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextSoft}"/>
+        <Setter Property="Background" Value="{DynamicResource CardBack}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="B" Background="{TemplateBinding Background}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" Padding="10,5" Margin="0,0,2,0">
+                        <ContentPresenter HorizontalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsOn}" Value="True"><Setter Property="Background" Value="{DynamicResource Accent}"/><Setter Property="Foreground" Value="{DynamicResource OwnText}"/></DataTrigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="DrainBar" TargetType="ItemsControl">
+        <Setter Property="Margin" Value="0,4,0,2"/>
+        <Setter Property="ItemsPanel"><Setter.Value><ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate></Setter.Value></Setter>
+        <Setter Property="ItemTemplate">
+            <Setter.Value>
+                <DataTemplate>
+                    <Rectangle Height="6" Margin="0,0,3,0">
+                        <Rectangle.Style>
+                            <Style TargetType="Rectangle">
+                                <Setter Property="Fill" Value="{DynamicResource Line}"/>
+                                <Style.Triggers><DataTrigger Binding="{Binding}" Value="True"><Setter Property="Fill" Value="{DynamicResource Accent}"/></DataTrigger></Style.Triggers>
+                            </Style>
+                        </Rectangle.Style>
+                    </Rectangle>
+                </DataTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

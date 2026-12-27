@@ -1,0 +1,69 @@
+<local:PopUpWindow x:Class="NotifPanel.PillWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:NotifPanel" xmlns:emoji="clr-namespace:Emoji.Wpf;assembly=Emoji.Wpf"
+        Title="NotifPanel pill">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries><ResourceDictionary Source="/PopUps/PopUps.xaml"/></ResourceDictionary.MergedDictionaries>
+            <SolidColorBrush x:Key="ReplyBack" Color="#FF1C1C1F"/>
+            <SolidColorBrush x:Key="TextMain" Color="#FFFFFFFF"/>
+            <SolidColorBrush x:Key="TextSoft" Color="#FFD0D0D5"/>
+            <SolidColorBrush x:Key="TextFaint" Color="#FFA0A0A8"/>
+            <SolidColorBrush x:Key="Accent" Color="#FF7CF0B5"/>
+            <SolidColorBrush x:Key="OwnText" Color="#FF000000"/>
+            <SolidColorBrush x:Key="Warning" Color="#FFFFC247"/>
+            <SolidColorBrush x:Key="ButtonHover" Color="#22FFFFFF"/>
+            <CornerRadius x:Key="ReplyCorner">17</CornerRadius>
+        </ResourceDictionary>
+    </Window.Resources>
+    <Border x:Name="Pill" Background="Black" CornerRadius="17" Height="34" Width="60" VerticalAlignment="Top" HorizontalAlignment="Center" Margin="10" ClipToBounds="True"
+            MouseEnter="Entered" MouseLeave="Exited" TextElement.FontFamily="{StaticResource Inter}" TextElement.FontSize="13">
+        <Border.RenderTransform><TranslateTransform x:Name="Shake"/></Border.RenderTransform>
+        <Grid>
+            <StackPanel x:Name="Resting" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <ItemsControl x:Name="Dots" Focusable="False">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate><DataTemplate><Ellipse Width="10" Height="10" Fill="{Binding}" Margin="0,0,5,0"/></DataTemplate></ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock x:Name="Count" FontWeight="SemiBold" Foreground="{StaticResource TextMain}" Margin="3,0,0,0" VerticalAlignment="Center"/>
+            </StackPanel>
+            <DockPanel x:Name="Arriving" Margin="8,0,18,0">
+                <Border DockPanel.Dock="Left" Style="{StaticResource AppPicture}" Width="32" Height="32" CornerRadius="16" Margin="0,0,10,0"/>
+                <TextBlock DockPanel.Dock="Right" Text="now" FontSize="12" Foreground="{StaticResource TextFaint}" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                <emoji:TextBlock DockPanel.Dock="Left" Text="{Binding Title}" FontWeight="SemiBold" Foreground="{StaticResource TextMain}" MaxWidth="140" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                <emoji:TextBlock Text="{Binding OneLine}" Foreground="{StaticResource TextSoft}" Margin="8,0,0,0" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+            </DockPanel>
+            <!-- On a canvas it takes the height it needs, and the pill follows -->
+            <Canvas x:Name="OpenPart">
+            <StackPanel x:Name="Open" Canvas.Left="18" Canvas.Top="14" Width="362" SizeChanged="OpenGrew">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <TextBlock x:Name="Which" FontSize="12" Foreground="{StaticResource TextFaint}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <Button Style="{StaticResource SmallIconButton}" Content="&#xE711;" ToolTip="Dismiss" AutomationProperties.Name="Dismiss" Click="CloseClicked"/>
+                    </StackPanel>
+                    <Border Style="{StaticResource AppPicture}" Width="20" Height="20" CornerRadius="10"/>
+                    <TextBlock Text="URGENT" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource Warning}" Margin="0,0,8,0" VerticalAlignment="Center" Visibility="{Binding IsUrgent, Converter={StaticResource ShowIf}}"/>
+                    <TextBlock Text="{Binding AppAndTime}" FontSize="12" Foreground="{StaticResource TextFaint}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                </DockPanel>
+                <StackPanel Background="Transparent" Cursor="Hand" ToolTip="Open in the panel" MouseLeftButtonUp="OpenInPanel" Margin="0,6,0,10">
+                    <emoji:TextBlock Text="{Binding Title}" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource TextMain}" TextWrapping="Wrap"/>
+                    <emoji:TextBlock Text="{Binding Text}" FontSize="14" Foreground="{StaticResource TextSoft}" TextWrapping="Wrap" MaxHeight="96"/>
+                </StackPanel>
+                <local:ReplyBox Active="{Binding IsReplying}" Visibility="{Binding CanReply, Converter={StaticResource ShowIf}}"
+                                Clicked="StartReply" Opened="ReplyOpened" Send="SendReply" Cancelled="CancelReply"/>
+                <TextBlock Style="{StaticResource NoteText}"/>
+            </StackPanel>
+            </Canvas>
+            <StackPanel x:Name="Muted" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Background="Transparent" Cursor="Hand" ToolTip="Click to unmute" MouseLeftButtonUp="UnmuteNow">
+                <Grid Width="18" Height="18" Margin="0,0,8,0">
+                    <Ellipse Stroke="#FF3A3A3F" StrokeThickness="2"/>
+                    <Ellipse x:Name="Ring" Stroke="{StaticResource Warning}" StrokeThickness="2" RenderTransformOrigin="0.5,0.5"><Ellipse.RenderTransform><RotateTransform Angle="-90"/></Ellipse.RenderTransform></Ellipse>
+                </Grid>
+                <TextBlock FontFamily="{StaticResource IconFont}" FontSize="13" Text="&#xE7ED;" Foreground="{StaticResource Warning}" VerticalAlignment="Center"/>
+                <TextBlock x:Name="MuteText" Foreground="{StaticResource Warning}" Margin="8,0,0,0" VerticalAlignment="Center"/>
+            </StackPanel>
+            <TextBlock x:Name="Note" Foreground="{StaticResource Warning}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Grid>
+    </Border>
+</local:PopUpWindow>

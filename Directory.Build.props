@@ -1,0 +1,4 @@
+<Project>
+  <!-- Keeps the folder on the builder's own PC out of the finished files. -->
+  <PropertyGroup><PathMap>$(MSBuildThisFileDirectory)=/NotifPanel/</PathMap></PropertyGroup>
+</Project>

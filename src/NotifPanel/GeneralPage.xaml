@@ -1,0 +1,54 @@
+<StackPanel x:Class="NotifPanel.GeneralPage"
+            xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <TextBlock Style="{DynamicResource SectionText}" Text="Notifications" Margin="0,0,0,10"/>
+    <HeaderedContentControl Style="{DynamicResource SettingRow}" Header="Show">
+        <StackPanel Orientation="Horizontal">
+            <RadioButton x:Name="UseWindows" Content="My notifications" Click="Changed" Margin="0,0,20,0"/>
+            <RadioButton x:Name="UseDemo" Content="Made-up ones, to try things out" Click="Changed"/>
+        </StackPanel>
+    </HeaderedContentControl>
+    <CheckBox x:Name="Direct" Style="{DynamicResource SwitchRow}" Content="Connect to my iPhone over Bluetooth" Tag="Recommended. Works without Phone Link." Click="Changed"/>
+    <HeaderedContentControl Style="{DynamicResource SettingRow}" Header="Set up my iPhone" Tag="Step by step, for a new phone or if messages stop arriving.">
+        <Button Content="Open guide" Click="OpenGuide"/>
+    </HeaderedContentControl>
+    <HeaderedContentControl Style="{DynamicResource SettingRow}" Header="Permission to read notifications" Tag="Windows has to allow this once.">
+        <StackPanel Orientation="Horizontal">
+            <Button x:Name="AskAccess" Content="Check" Click="AskForAccess" Margin="0,0,8,0"/>
+            <Button x:Name="OpenPrivacy" Content="Open Windows' page" Click="OpenPrivacyPage"/>
+        </StackPanel>
+    </HeaderedContentControl>
+    <TextBlock x:Name="AccessResult" Style="{DynamicResource BodyText}" Margin="16,4,16,12" Visibility="Collapsed"/>
+    <CheckBox x:Name="AlsoRemove" Style="{DynamicResource SwitchRow}" Content="Dismiss in Windows too" Tag="Dismissing a card also removes it from Windows' own notification centre." Click="Changed"/>
+    <HeaderedContentControl x:Name="DemoNow" Style="{DynamicResource SettingRow}" Header="Send a made-up notification">
+        <Button Content="Send one" Click="SendDemo"/>
+    </HeaderedContentControl>
+
+    <TextBlock Style="{DynamicResource SectionText}" Text="Opening the panel"/>
+    <HeaderedContentControl Style="{DynamicResource SettingRow}" Header="Key" Tag="Click the box, then press the key you want. Other programs won't get that key.">
+        <TextBox x:Name="HotkeyBox" Width="200" IsReadOnly="True" AutomationProperties.Name="Panel hotkey"
+                 GotKeyboardFocus="HotkeyFocused" LostKeyboardFocus="HotkeyUnfocused" PreviewKeyDown="HotkeyPressed"/>
+    </HeaderedContentControl>
+    <TextBlock x:Name="HotkeyStatus" Style="{DynamicResource RowHelp}" Margin="16,4,16,12"/>
+    <HeaderedContentControl Style="{DynamicResource SettingRow}" Header="Monitor">
+        <ComboBox x:Name="MonitorBox" Width="240" DisplayMemberPath="Label" SelectedValuePath="Id" AutomationProperties.Name="Monitor" SelectionChanged="Changed"/>
+    </HeaderedContentControl>
+    <HeaderedContentControl Style="{DynamicResource SettingRow}" Header="Side of the screen">
+        <StackPanel Orientation="Horizontal">
+            <RadioButton x:Name="LeftEdge" Content="Left" Click="Changed" Margin="0,0,20,0"/>
+            <RadioButton x:Name="RightEdge" Content="Right" Click="Changed"/>
+        </StackPanel>
+    </HeaderedContentControl>
+    <CheckBox x:Name="ClickAway" Style="{DynamicResource SwitchRow}" Content="Close when I click somewhere else" Click="Changed"/>
+
+    <TextBlock Style="{DynamicResource SectionText}" Text="Working with Windows"/>
+    <CheckBox x:Name="WithStart" Style="{DynamicResource SwitchRow}" Content="Open with the Start menu" Tag="The panel opens beside Start when you press the Windows key." Click="Changed"/>
+    <CheckBox x:Name="Centre" Style="{DynamicResource SwitchRow}" Content="Centre Start and the panel together" Tag="Moves Start over a little to make room." Click="Changed"/>
+    <CheckBox x:Name="Clock" Style="{DynamicResource SwitchRow}" Content="Replace Windows' notifications" Tag="The clock and Windows+N open this panel. Shift+click the clock for Windows' own." Click="Changed"/>
+
+    <TextBlock Style="{DynamicResource SectionText}" Text="NotifPanel"/>
+    <CheckBox x:Name="StartUp" Style="{DynamicResource SwitchRow}" Content="Start with Windows" Tag="Opens quietly, as an icon by the clock." Click="Changed"/>
+    <HeaderedContentControl Style="{DynamicResource SettingRow}" Header="Credits and licences" Tag="Made by Samuel Mock.">
+        <Button Content="Show" Click="ShowCredits"/>
+    </HeaderedContentControl>
+</StackPanel>

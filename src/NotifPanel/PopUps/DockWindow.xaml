@@ -1,0 +1,104 @@
+<local:PopUpWindow x:Class="NotifPanel.DockWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:NotifPanel" xmlns:emoji="clr-namespace:Emoji.Wpf;assembly=Emoji.Wpf"
+        Title="NotifPanel people">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries><ResourceDictionary Source="/PopUps/PopUps.xaml"/></ResourceDictionary.MergedDictionaries>
+            <SolidColorBrush x:Key="CardBack" Color="#FF1C1D22"/>
+            <SolidColorBrush x:Key="CardHover" Color="#FF25262C"/>
+            <SolidColorBrush x:Key="ReplyBack" Color="#FF2A2C33"/>
+            <SolidColorBrush x:Key="TextMain" Color="#FFFFFFFF"/>
+            <SolidColorBrush x:Key="TextSoft" Color="#FFCFD2D8"/>
+            <SolidColorBrush x:Key="TextFaint" Color="#FF9EA3AC"/>
+            <SolidColorBrush x:Key="Accent" Color="#FFFF9F6B"/>
+            <SolidColorBrush x:Key="OwnText" Color="#FF16171A"/>
+            <SolidColorBrush x:Key="Warning" Color="#FFFFC247"/>
+            <SolidColorBrush x:Key="ButtonHover" Color="#22FFFFFF"/>
+            <FontFamily x:Key="Names">pack://application:,,,/Fonts/#Manrope</FontFamily>
+        </ResourceDictionary>
+    </Window.Resources>
+    <DockPanel Margin="0,0,12,8" LastChildFill="False" TextElement.FontFamily="{StaticResource Inter}" TextElement.FontSize="13">
+        <ItemsControl x:Name="Row" DockPanel.Dock="Bottom" HorizontalAlignment="Right" Focusable="False">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="{x:Type local:FaceVm}">
+                    <Grid x:Name="Face" Width="58" Height="58" Background="Transparent" Cursor="Hand" ToolTip="{Binding Tip}" AutomationProperties.Name="{Binding Name}"
+                          MouseEnter="FaceEntered" MouseLeftButtonDown="FaceDown" MouseMove="FaceMoved" MouseLeftButtonUp="FaceUp">
+                        <Grid.RenderTransform><TranslateTransform/></Grid.RenderTransform>
+                        <Ellipse Width="56" Height="56" Fill="{StaticResource Warning}" Opacity="0.35" Visibility="{Binding IsUrgent, Converter={StaticResource ShowIf}}"/>
+                        <Ellipse Width="50" Height="50" Fill="{StaticResource ReplyBack}" Stroke="{Binding Ring}" StrokeThickness="3"/>
+                        <Ellipse Width="50" Height="50" Stroke="{StaticResource Warning}" StrokeThickness="3" StrokeDashArray="{Binding MuteDash}" RenderTransformOrigin="0.5,0.5" Visibility="{Binding IsMuted, Converter={StaticResource ShowIf}}">
+                            <Ellipse.RenderTransform><RotateTransform Angle="-90"/></Ellipse.RenderTransform>
+                        </Ellipse>
+                        <TextBlock Text="{Binding Initials}" FontFamily="{StaticResource Names}" FontWeight="Bold" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="{StaticResource TextMain}"/>
+                                    <Style.Triggers><DataTrigger Binding="{Binding IsMuted}" Value="True"><Setter Property="Foreground" Value="{StaticResource TextFaint}"/></DataTrigger></Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <Border Background="White" CornerRadius="9" MinWidth="18" Height="18" HorizontalAlignment="Right" VerticalAlignment="Top" Padding="5,0">
+                            <TextBlock Text="{Binding Count}" FontSize="11" FontWeight="SemiBold" Foreground="#FF16171A" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </Grid>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock x:Name="Note" DockPanel.Dock="Bottom" HorizontalAlignment="Right" Background="{StaticResource CardBack}" Padding="12,7" Margin="0,0,0,6" Foreground="{StaticResource Warning}" Visibility="Collapsed"/>
+        <!-- Shown while a face is being dragged -->
+        <StackPanel x:Name="Targets" DockPanel.Dock="Bottom" HorizontalAlignment="Right" Margin="0,0,0,10" Visibility="Collapsed">
+            <Border x:Name="MuteTarget" Background="{StaticResource CardBack}" BorderBrush="{StaticResource Accent}" BorderThickness="1" CornerRadius="18" Padding="18,12" Margin="0,0,0,8">
+                <TextBlock x:Name="MuteTargetText" Foreground="{StaticResource TextMain}"/>
+            </Border>
+            <Border x:Name="HideTarget" Background="{StaticResource CardBack}" BorderBrush="{StaticResource TextFaint}" BorderThickness="1" CornerRadius="18" Padding="18,12">
+                <TextBlock Text="Always hide (makes a rule)" Foreground="{StaticResource TextMain}"/>
+            </Border>
+        </StackPanel>
+        <!-- A speech bubble for something new -->
+        <Border x:Name="Bubble" DockPanel.Dock="Bottom" HorizontalAlignment="Right" MaxWidth="320" Background="{StaticResource CardBack}" CornerRadius="18,18,4,18" Padding="14,9" Margin="0,0,0,8" Visibility="Collapsed"
+                Cursor="Hand" ToolTip="Click to reply" MouseLeftButtonUp="MessageClicked">
+            <StackPanel>
+                <emoji:TextBlock Text="{Binding Line.Who}" FontFamily="{StaticResource Names}" FontWeight="Bold" FontSize="14" Foreground="{StaticResource TextMain}"/>
+                <emoji:TextBlock Text="{Binding Line.Said}" Foreground="{StaticResource TextSoft}" TextWrapping="Wrap" MaxHeight="54"/>
+            </StackPanel>
+        </Border>
+        <!-- Everything from one person -->
+        <Border x:Name="Card" DockPanel.Dock="Bottom" HorizontalAlignment="Right" Width="360" Background="{StaticResource CardBack}" CornerRadius="18" Padding="8,12,8,12" Margin="0,0,0,8" Visibility="Collapsed">
+            <StackPanel>
+                <DockPanel Margin="10,0,4,4">
+                    <Button DockPanel.Dock="Right" Style="{StaticResource FlatButton}" Content="Clear" Click="ClearPerson"/>
+                    <emoji:TextBlock Text="{Binding Name}" FontFamily="{StaticResource Names}" FontWeight="Bold" FontSize="15" Foreground="{StaticResource TextMain}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                </DockPanel>
+                <ScrollViewer MaxHeight="260" VerticalScrollBarVisibility="Auto" Focusable="False">
+                    <ItemsControl ItemsSource="{Binding Cards}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border CornerRadius="10" Padding="10,6" Cursor="Hand" ToolTip="Open in the panel" MouseLeftButtonUp="OpenInPanel">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Background" Value="Transparent"/>
+                                            <Style.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{StaticResource CardHover}"/></Trigger></Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <StackPanel>
+                                        <DockPanel>
+                                            <Border Style="{StaticResource AppPicture}" Width="14" Height="14" CornerRadius="3" Margin="0,0,6,0"/>
+                                            <TextBlock Text="{Binding AppAndTime}" FontSize="11" Foreground="{StaticResource TextFaint}"/>
+                                        </DockPanel>
+                                        <emoji:TextBlock Text="{Binding DockText}" Foreground="{StaticResource TextSoft}" TextWrapping="Wrap" MaxHeight="72" Margin="0,2,0,0"/>
+                                        <TextBlock Style="{StaticResource NoteText}"/>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+                <local:ReplyBox x:Name="Answer" DataContext="{Binding ToAnswer}" Active="{Binding IsReplying}" Visibility="{Binding CanReply, Converter={StaticResource ShowIf}}" Margin="8,8,8,0"
+                                Clicked="StartReply" Opened="ReplyOpened" Send="SendReply" Cancelled="CancelReply"/>
+            </StackPanel>
+        </Border>
+    </DockPanel>
+</local:PopUpWindow>

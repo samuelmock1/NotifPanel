@@ -1,0 +1,31 @@
+<StackPanel x:Class="NotifPanel.PopUpsPage"
+            xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <CheckBox x:Name="Banners" Style="{DynamicResource SwitchRow}" Content="Show pop-ups for new messages" Click="Changed"/>
+    <TextBlock Style="{DynamicResource SectionText}" Text="Style"/>
+    <HeaderedContentControl Style="{DynamicResource SettingRow}" Header="Usual style">
+        <ComboBox x:Name="Style1" Width="280" DisplayMemberPath="Value" SelectedValuePath="Key" AutomationProperties.Name="Pop-up style" SelectionChanged="Changed"/>
+    </HeaderedContentControl>
+    <DockPanel Margin="16,4,16,14">
+        <Button DockPanel.Dock="Right" Content="Show me one" Click="TryPopUp" Margin="20,0,0,0" VerticalAlignment="Top"/>
+        <TextBlock x:Name="StyleHelp" Style="{DynamicResource BodyText}" VerticalAlignment="Center"/>
+    </DockPanel>
+    <HeaderedContentControl Style="{DynamicResource SettingRow}" Header="While gaming" Tag="Choosing a style turns on pop-ups for Gaming mode. They show over borderless games, not exclusive full screen.">
+        <ComboBox x:Name="Style2" Width="280" DisplayMemberPath="Value" SelectedValuePath="Key" AutomationProperties.Name="Pop-up style while gaming" SelectionChanged="Changed"/>
+    </HeaderedContentControl>
+    <StackPanel x:Name="Places">
+        <TextBlock Style="{DynamicResource SectionText}" Text="Position"/>
+        <HeaderedContentControl x:Name="FeedPlace" Style="{DynamicResource SettingRow}" Header="Kill feed">
+            <ComboBox x:Name="FeedSide" Width="160" DisplayMemberPath="Value" SelectedValuePath="Key" AutomationProperties.Name="Side for the kill feed" SelectionChanged="Changed"/>
+        </HeaderedContentControl>
+        <HeaderedContentControl x:Name="PillPlace" Style="{DynamicResource SettingRow}" Header="Pill">
+            <ComboBox x:Name="PillSide" Width="160" DisplayMemberPath="Value" SelectedValuePath="Key" AutomationProperties.Name="Side for the pill" SelectionChanged="Changed"/>
+        </HeaderedContentControl>
+        <HeaderedContentControl x:Name="TopRow" Style="{DynamicResource SettingRow}">
+            <Slider x:Name="TopSpace" Width="220" Maximum="600" TickFrequency="20" IsSnapToTickEnabled="True" ValueChanged="TopChanged" AutomationProperties.Name="Distance from the top"/>
+        </HeaderedContentControl>
+        <CheckBox x:Name="PillHides" Style="{DynamicResource SwitchRow}" Content="Hide the pill while nothing is new" Click="Changed"/>
+    </StackPanel>
+    <TextBlock Style="{DynamicResource SectionText}" Text="Seeing everything twice?"/>
+    <TextBlock Style="{DynamicResource BodyText}" Text="Phone Link shows its own pop-ups too. In Windows Settings, open System, Notifications, Phone Link and untick “Show notification banners”. Leave “Show notifications in notification center” on."/>
+</StackPanel>

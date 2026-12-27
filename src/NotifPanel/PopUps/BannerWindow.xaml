@@ -1,0 +1,16 @@
+<local:PopUpWindow x:Class="NotifPanel.BannerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:NotifPanel"
+        Title="NotifPanel pop-ups" FontFamily="{DynamicResource AppFont}">
+    <ItemsControl x:Name="List" VerticalAlignment="Bottom" Margin="{StaticResource PanelMargin}" Focusable="False">
+        <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="{x:Type local:CardVm}">
+                <local:ThemeBox Style="{DynamicResource BannerBox}" MouseLeftButtonUp="MessageClicked" ToolTip="Click to reply" Cursor="Hand">
+                    <local:CardView IsPopUp="True" TextHeight="58" Look="{Binding PopUp, Source={x:Static local:Looks.Now}}"
+                                    Close="Remove" Reply="StartReply" Send="SendReply" Cancelled="CancelReply" ReplyOpened="ReplyOpened"/>
+                </local:ThemeBox>
+            </DataTemplate>
+        </ItemsControl.ItemTemplate>
+    </ItemsControl>
+</local:PopUpWindow>

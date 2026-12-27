@@ -1,0 +1,55 @@
+<!-- No panel: every piece floats on its own. Nothing may be written outside a piece, or a game behind would make it hard to read. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:NotifPanel">
+    <Thickness x:Key="PanelPadding">0</Thickness>
+    <Style x:Key="PanelBox" TargetType="Border"/>
+    <Style x:Key="Island" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource CardBack}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="19"/>
+        <Setter Property="Padding" Value="16,5,8,5"/>
+        <Setter Property="Margin" Value="0,0,0,8"/>
+    </Style>
+    <Style x:Key="HeaderBox" TargetType="Border" BasedOn="{StaticResource Island}">
+        <Setter Property="CornerRadius" Value="{DynamicResource CardCorner}"/><Setter Property="Padding" Value="18,7,10,7"/><Setter Property="Margin" Value="0,0,8,8"/>
+    </Style>
+    <Style x:Key="LineBox" TargetType="Border" BasedOn="{StaticResource Island}"/>
+    <Style x:Key="WeatherBox" TargetType="Border" BasedOn="{StaticResource Island}"><Setter Property="CornerRadius" Value="{DynamicResource CardCorner}"/><Setter Property="Padding" Value="14,8,16,8"/></Style>
+    <Style x:Key="MusicBox" TargetType="Border" BasedOn="{StaticResource WeatherBox}"/>
+    <Style x:Key="ModeRow" TargetType="Border" BasedOn="{StaticResource Island}"><Setter Property="Padding" Value="8,5"/><Setter Property="HorizontalAlignment" Value="Left"/></Style>
+    <Style x:Key="ModeButton" TargetType="Button" BasedOn="{StaticResource FlatButton}"><Setter Property="Padding" Value="10,4"/></Style>
+    <Style x:Key="EmptyBox" TargetType="Border" BasedOn="{StaticResource Island}"><Setter Property="HorizontalAlignment" Value="Center"/><Setter Property="VerticalAlignment" Value="Top"/><Setter Property="Padding" Value="18,8"/></Style>
+    <Style x:Key="CommandArea" TargetType="Border" BasedOn="{StaticResource Island}"><Setter Property="Padding" Value="8"/><Setter Property="Margin" Value="0,8,8,0"/></Style>
+    <Style x:Key="GroupBox" TargetType="StackPanel"/>
+    <Style x:Key="GroupHeading" TargetType="Border" BasedOn="{StaticResource Island}">
+        <Setter Property="Padding" Value="6,2"/>
+        <Setter Property="HorizontalAlignment" Value="Left"/>
+        <Setter Property="Visibility" Value="{Binding HasHeading, Converter={StaticResource ShowIf}}"/>
+    </Style>
+    <Style x:Key="CardBox" TargetType="Border" BasedOn="{StaticResource Island}">
+        <Setter Property="CornerRadius" Value="{DynamicResource CardCorner}"/>
+        <Setter Property="Padding" Value="18,10,14,14"/>
+        <Style.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{DynamicResource CardHover}"/></Trigger></Style.Triggers>
+    </Style>
+    <Style x:Key="BannerBox" TargetType="Border" BasedOn="{StaticResource CardBox}"><Setter Property="Margin" Value="0,8,0,0"/></Style>
+    <Style x:Key="SmallAppIcon" TargetType="Border" BasedOn="{StaticResource SmallAppIcon}"><Setter Property="Width" Value="20"/><Setter Property="Height" Value="20"/><Setter Property="CornerRadius" Value="10"/></Style>
+    <Style x:Key="HeadingIcon" TargetType="Border" BasedOn="{StaticResource SmallAppIcon}"/>
+    <Style x:Key="BigAppIcon" TargetType="Border" BasedOn="{StaticResource BigAppIcon}"><Setter Property="CornerRadius" Value="24"/></Style>
+    <Style x:Key="CoverBox" TargetType="Border" BasedOn="{StaticResource CoverBox}"><Setter Property="CornerRadius" Value="18"/></Style>
+    <!-- A round button with an arrow -->
+    <Style x:Key="SendButton" TargetType="Button">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="B" Width="34" Height="34" CornerRadius="17" Background="{DynamicResource Accent}">
+                        <TextBlock FontFamily="{StaticResource IconFont}" FontSize="14" Text="&#xE724;" Foreground="{DynamicResource OwnText}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Opacity" Value="0.85"/></Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="B" Property="Opacity" Value="0.85"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

@@ -1,0 +1,19 @@
+<StackPanel x:Class="NotifPanel.AlertsPage"
+            xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <TextBlock Style="{DynamicResource SectionText}" Text="Urgent messages" Margin="0,0,0,10"/>
+    <CheckBox x:Name="Urgent" Style="{DynamicResource SwitchRow}" Click="Changed" Content="Put urgent messages at the top"
+              Tag="Looks for messages like “call me” or “are you free at 7?”. It can guess wrong: choose ⋯ on the card, then “Not urgent”."/>
+    <HeaderedContentControl Style="{DynamicResource SettingBlock}" Header="Words that always get through" Tag="Messages with these words pop up even while muted. One word or phrase per line.">
+        <TextBox x:Name="Words" Style="{DynamicResource ListInput}" TextChanged="WordsEdited" AutomationProperties.Name="Urgent words"/>
+    </HeaderedContentControl>
+    <TextBlock Style="{DynamicResource SectionText}" Text="Quiet hours"/>
+    <CheckBox x:Name="Quiet" Style="{DynamicResource SwitchRow}" Click="Changed" Content="No pop-ups at set times" Tag="Messages still arrive in the panel. VIPs and the words above still pop up."/>
+    <HeaderedContentControl Style="{DynamicResource SettingRow}" Header="Every day">
+        <StackPanel Orientation="Horizontal">
+            <ComboBox x:Name="From" Width="120" DisplayMemberPath="Label" SelectedValuePath="Time" SelectionChanged="Changed" AutomationProperties.Name="Quiet hours start"/>
+            <TextBlock Style="{DynamicResource BodyText}" Text="to" Margin="12,0" VerticalAlignment="Center"/>
+            <ComboBox x:Name="To" Width="120" DisplayMemberPath="Label" SelectedValuePath="Time" SelectionChanged="Changed" AutomationProperties.Name="Quiet hours end"/>
+        </StackPanel>
+    </HeaderedContentControl>
+</StackPanel>

@@ -1,0 +1,29 @@
+<StackPanel x:Class="NotifPanel.HiddenPage"
+            xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <HeaderedContentControl Style="{DynamicResource SettingRow}" Header="Keep at most" Tag="What your rules and focus modes hid, and why. Saved on this PC, so it can include private messages." Margin="0,0,0,20">
+        <StackPanel Orientation="Horizontal">
+            <ComboBox x:Name="LimitBox" Width="110" SelectionChanged="LimitChanged" AutomationProperties.Name="How many to keep" Margin="0,0,8,0"/>
+            <Button Content="Clear this list" Click="ClearList"/>
+        </StackPanel>
+    </HeaderedContentControl>
+    <TextBlock x:Name="Empty" Style="{DynamicResource BodyText}" Text="Nothing has been hidden."/>
+    <ItemsControl x:Name="List" Focusable="False">
+        <ItemsControl.ItemTemplate>
+            <DataTemplate>
+                <Border Style="{DynamicResource CardBox}">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Style="{DynamicResource FlatButton}" Content="Edit rule" Click="EditRule"
+                                Visibility="{Binding RuleButton}" VerticalAlignment="Top"/>
+                        <StackPanel>
+                            <TextBlock Style="{DynamicResource SmallText}" Text="{Binding Heading}"/>
+                            <TextBlock Style="{DynamicResource StrongText}" Text="{Binding Entry.Title}"/>
+                            <TextBlock Style="{DynamicResource BodyText}" Text="{Binding Entry.Text}" MaxHeight="80"/>
+                            <TextBlock Style="{DynamicResource SmallText}" Foreground="{DynamicResource Accent}" Text="{Binding Entry.Reason}" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+            </DataTemplate>
+        </ItemsControl.ItemTemplate>
+    </ItemsControl>
+</StackPanel>

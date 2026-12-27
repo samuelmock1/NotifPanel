@@ -1,0 +1,51 @@
+<StackPanel x:Class="NotifPanel.WidgetsPage"
+            xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <TextBlock Style="{DynamicResource SectionText}" Text="On this PC" Margin="0,0,0,10"/>
+    <CheckBox x:Name="Music" Style="{DynamicResource SwitchRow}" Click="Changed" Content="Music" Tag="What's playing on this PC or your iPhone. Goes away after ten quiet minutes."/>
+    <CheckBox x:Name="Health" Style="{DynamicResource SwitchRow}" Click="Changed" Content="PC health"
+              Tag="How busy the processor, graphics card, memory and disk are, and the graphics card's temperature."/>
+    <CheckBox x:Name="Copied" Style="{DynamicResource SwitchRow}" Click="Changed" Content="Clipboard"
+              Tag="The last five texts you copied, never saved. Most password managers are skipped, but a password copied from somewhere else would show."/>
+    <HeaderedContentControl Style="{DynamicResource SettingRow}" Header="Timer" Tag="Type “timer 10 minutes” in the box at the bottom of the panel. “Cancel timer” stops it."/>
+
+    <TextBlock Style="{DynamicResource SectionText}" Text="Google Calendar"/>
+    <CheckBox x:Name="Calendar" Style="{DynamicResource SwitchRow}" Click="Changed" Content="Show what's next" Tag="Today and tomorrow. This goes online."/>
+    <HeaderedContentControl x:Name="CalendarAdd" Style="{DynamicResource SettingBlock}" Header="Add a calendar">
+        <StackPanel>
+            <TextBlock Style="{DynamicResource BodyText}" Margin="0,0,0,12" LineHeight="22"
+                       Text="1. On a computer, open Google Calendar, then the cog, then Settings.&#10;2. On the left, click your calendar, then “Integrate calendar”.&#10;3. Copy the “Secret address in iCal format” and paste it here."/>
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Add" Click="AddCalendar" Margin="8,0,0,0"/>
+                <PasswordBox x:Name="CalendarUrl" AutomationProperties.Name="Secret address"/>
+            </DockPanel>
+        </StackPanel>
+    </HeaderedContentControl>
+    <TextBlock x:Name="CalendarStatus" Style="{DynamicResource RowHelp}" Margin="16,4,16,0"/>
+    <ItemsControl x:Name="Calendars" Focusable="False">
+        <ItemsControl.ItemTemplate>
+            <DataTemplate>
+                <StackPanel Orientation="Horizontal" Margin="16,0">
+                    <TextBlock Style="{DynamicResource BodyText}" Text="{Binding Name}" VerticalAlignment="Center"/>
+                    <Button Style="{DynamicResource FlatButton}" Content="Remove" Click="RemoveCalendar"/>
+                </StackPanel>
+            </DataTemplate>
+        </ItemsControl.ItemTemplate>
+    </ItemsControl>
+    <TextBlock Style="{DynamicResource SmallText}" Margin="16,4,16,0"
+               Text="Anyone with this address can read your calendar, so don't share it. It is saved encrypted, and NotifPanel can't change your calendar. Google can be slow to pass on changes."/>
+
+    <TextBlock Style="{DynamicResource SectionText}" Text="Weather"/>
+    <CheckBox x:Name="Show" Style="{DynamicResource SwitchRow}" Click="Changed" Content="Show the weather"
+              Tag="This goes online. Open-Meteo, a free weather service, gets your town and sees your internet address. Nothing about your notifications is sent."/>
+    <HeaderedContentControl Style="{DynamicResource SettingRow}" Header="Town">
+        <DockPanel x:Name="Search" Width="300">
+            <Button DockPanel.Dock="Right" Content="Find" Click="FindTown" Margin="8,0,0,0"/>
+            <TextBox x:Name="Town" PreviewKeyDown="TownKey" AutomationProperties.Name="Town"/>
+        </DockPanel>
+    </HeaderedContentControl>
+    <ListBox x:Name="Places" Width="420" HorizontalAlignment="Left" Margin="0,8,0,0" DisplayMemberPath="Name" SelectionChanged="PlaceChosen" Visibility="Collapsed"
+             AutomationProperties.Name="Places found"/>
+    <TextBlock x:Name="Status" Style="{DynamicResource RowHelp}" Margin="16,4,16,0"/>
+    <TextBlock Style="{DynamicResource SmallText}" Margin="16,8,16,0" Text="Weather data by Open-Meteo.com (CC BY 4.0), rounded and shortened."/>
+</StackPanel>
