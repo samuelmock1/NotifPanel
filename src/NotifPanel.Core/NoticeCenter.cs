@@ -144,7 +144,7 @@ public sealed class NoticeCenter(AppSettings settings, JsonFile<AppState>? state
     private bool ShouldPopUp(Notice n) =>
         settings.Banners && !n.IsBacklog && settings.ActiveModeId != FocusMode.DoNotDisturbId && !_state.Snoozed.ContainsKey(n.Key) &&
         (Filters.IsVip(n, settings) || Urgency.HasWord(n, settings) ||
-         (settings.ActiveMode.PopUps && !new MuteTimer(settings, clock).IsMuted && !QuietHours.IsNow(settings, clock))) &&
+         (settings.ActiveMode.LetsPopUp(n) && !new MuteTimer(settings, clock).IsMuted && !QuietHours.IsNow(settings, clock))) &&
         !new TimedMutes(settings, clock).IsMuted(n) &&
         Filters.Decide(n, settings).Shown;
 

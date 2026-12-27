@@ -270,7 +270,7 @@
                         <Grid>
                             <TextBox x:Name="CommandBox" Text="{Binding CommandText, UpdateSourceTrigger=PropertyChanged}" PreviewKeyDown="CommandKey"
                                      AutomationProperties.Name="Type a command"/>
-                            <TextBlock Style="{DynamicResource CommandHint}" Text="Try “mute Alex for 15 minutes”"/>
+                            <TextBlock Style="{DynamicResource CommandHint}" Text="Try “mute Karl for 15 minutes”"/>
                         </Grid>
                     </DockPanel>
                 </StackPanel>

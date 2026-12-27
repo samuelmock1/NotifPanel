@@ -17,12 +17,10 @@ public static class Filters
 
     public static bool IsVip(Notice n, AppSettings settings) => settings.Vips.Exists(v => People.IsFrom(n, v));
 
-    /// <summary>Rules apply in every mode, even to VIPs and urgent words; after them, the current focus mode.</summary>
+    /// <summary>Only rules hide, in every mode and even VIPs and urgent words. A focus mode just stops pop-ups.</summary>
     public static Decision Decide(Notice n, AppSettings settings)
     {
         if (n.SourceApp == NoticeParser.Own) return Decision.Show;
-        if (settings.Rules.Find(r => r.Enabled && r.Matches(n)) is { } rule) return new(false, rule.Describe(), rule.Id);
-        if (IsVip(n, settings) || Urgency.HasWord(n, settings)) return Decision.Show;
-        return settings.ActiveMode.WhyHidden(n) is { } reason ? new(false, reason) : Decision.Show;
+        return settings.Rules.Find(r => r.Enabled && r.Matches(n)) is { } rule ? new(false, rule.Describe(), rule.Id) : Decision.Show;
     }
 }

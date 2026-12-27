@@ -33,6 +33,6 @@ public sealed class TimedMutes(AppSettings settings, TimeProvider? clock = null)
         settings.TimedMutes.Add(mute);
     }
 
-    /// <summary>Ends every mute for a person or app. "Alex" also ends one for "Alex Carter".</summary>
+    /// <summary>Ends every mute for a person or app. "Karl" also ends one for "Karl Ye".</summary>
     public int Remove(string name) => settings.TimedMutes.RemoveAll(m => People.ContainsWords(m.Name, name));
 }

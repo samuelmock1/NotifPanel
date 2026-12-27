@@ -28,7 +28,7 @@ public static partial class People
         yield return n.Title;
     }
 
-    /// <summary>"Alex" matches "Alex" and "Alex Carter", but not "Alexander". Ignores capitals.</summary>
+    /// <summary>"Karl" matches "Karl" and "Karl Ye", but not "Karla". Ignores capitals.</summary>
     public static bool ContainsWords(string text, string words)
     {
         words = words.Trim();

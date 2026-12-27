@@ -16,11 +16,13 @@
         <StackPanel x:Name="Editor">
             <TextBlock Style="{DynamicResource BodyText}" Text="Name"/>
             <TextBox x:Name="NameBox" TextChanged="Edited" Margin="0,4,0,12" MaxLength="40" AutomationProperties.Name="Mode name"/>
-            <RadioButton x:Name="ShowOthers" Content="Show everything, except what I block below" Click="Edited"/>
-            <RadioButton x:Name="HideOthers" Content="Hide everything, except what I allow below" Click="Edited"/>
+            <TextBlock Style="{DynamicResource BodyText}" Margin="0,0,0,12" Text="A mode only changes what pops up. Everything still arrives in the panel."/>
             <CheckBox x:Name="PopUps" Content="Pop-ups are allowed in this mode" Click="Edited"/>
+            <StackPanel IsEnabled="{Binding IsChecked, ElementName=PopUps}">
+            <RadioButton x:Name="ShowOthers" Content="Pop up for everything, except what I block below" Click="Edited"/>
+            <RadioButton x:Name="HideOthers" Content="Pop up only for what I allow below" Click="Edited"/>
             <TextBlock Style="{DynamicResource SmallText}" Margin="0,12,0,16" LineHeight="18"
-                       Text="One name per line. “Alex” also matches “Alex Carter”. If something is on two lists, people count more than apps, and blocking counts more than allowing."/>
+                       Text="One name per line. “Karl” also matches “Karl Ye”. If something is on two lists, people count more than apps, and blocking counts more than allowing."/>
             <Grid>
                 <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="16"/><ColumnDefinition/></Grid.ColumnDefinitions>
                 <StackPanel>
@@ -36,6 +38,7 @@
                     <TextBox x:Name="BlockApps" Style="{DynamicResource ListInput}" TextChanged="Edited" Margin="0,4,0,12" AutomationProperties.Name="Apps to block"/>
                 </StackPanel>
             </Grid>
+            </StackPanel>
             <TextBlock x:Name="AppsSeen" Style="{DynamicResource SmallText}"/>
         </StackPanel>
     </StackPanel>

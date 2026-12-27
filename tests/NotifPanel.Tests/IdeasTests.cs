@@ -78,7 +78,7 @@ public class IdeasTests
         center.Add(Make.Notice(title: "Mum"));
         center.Add(Make.Notice(title: "Dad"));
         Assert.Equal("Mum", Assert.Single(_popped).Title);
-        Assert.Equal("Mum", Assert.Single(center.Visible).Title);
+        Assert.Contains(center.Visible, n => n.Title == "Dad"); // Quietly.
 
         _settings.ActiveModeId = "gaming";
         center.Add(Make.Notice(title: "Mum"));

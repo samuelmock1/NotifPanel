@@ -344,7 +344,7 @@ internal static class Snapshots
             host.TogglePanel();
             await Task.Delay(300);
             Replies.Link(typing.Notice, "https://example.com/chat", host.Settings);
-            host.Settings.Modes.First(m => m.Id == "study").AllowedPeople = ["Mum", "Alex", "Jake"];
+            host.Settings.Modes.First(m => m.Id == "study").AllowedPeople = ["Mum", "Karl", "Jake"];
             host.SetMode("study");
             host.ShowPanel();
             await Task.Delay(300);
@@ -687,6 +687,14 @@ internal static class Snapshots
         foreach (var t in host.Settings.OwnThemes.ToList()) host.DeleteTheme(t.Id);
         Log.WriteLine($"Deleted: own themes {host.Settings.OwnThemes.Count}, in use {Themes.Now.Id}, pictures left {Directory.GetFiles(host.IconFolder).Length}");
         host.Apply();
+        host.Settings.ActiveModeId = "study";
+        var focus = new SettingsWindow(host);
+        focus.GoTo("Focus modes");
+        Native.ShowQuietly(focus);
+        await Task.Delay(200);
+        picture(focus, "focus-study");
+        focus.Close();
+        host.SetMode("off");
         await WindowAsync(host, picture);
         Log.WriteLine($"Themes: {Theme.BuiltIn.Count} shown, back to {Themes.Now.Id}");
     }

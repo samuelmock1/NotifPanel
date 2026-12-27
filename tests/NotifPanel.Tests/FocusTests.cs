@@ -4,8 +4,16 @@ namespace NotifPanel.Tests;
 
 public class FocusTests
 {
-    private static bool Shown(FocusMode mode, Notice n) =>
-        Filters.Decide(n, new AppSettings { Modes = [mode], ActiveModeId = mode.Id }).Shown;
+    /// <summary>Whether it pops up. The card itself must be in the panel every time.</summary>
+    private static bool Shown(FocusMode mode, Notice n)
+    {
+        var c = new NoticeCenter(new AppSettings { Modes = [mode], ActiveModeId = mode.Id });
+        var popped = false;
+        c.PopUp += _ => popped = true;
+        c.Add(n);
+        Assert.Single(c.Visible);
+        return popped;
+    }
 
     [Fact]
     public void Study_only_lets_chosen_people_through_in_chats_and_groups()
@@ -48,15 +56,18 @@ public class FocusTests
     }
 
     [Fact]
-    public void Leaving_a_mode_brings_back_what_it_hid()
+    public void No_mode_hides_cards_but_rules_still_do()
     {
-        var s = new AppSettings { ActiveModeId = "study" };
-        var c = new NoticeCenter(s);
-        c.Add(Make.Notice());
-        Assert.Empty(c.Visible);
-        s.ActiveModeId = FocusMode.OffId;
-        c.Refresh();
-        Assert.Single(c.Visible);
+        foreach (var mode in FocusMode.Defaults())
+        {
+            var s = new AppSettings { ActiveModeId = mode.Id };
+            var c = new NoticeCenter(s);
+            c.Add(Make.Notice());
+            Assert.Single(c.Visible);
+            s.Rules.Add(new() { Value = "Mum" });
+            c.Refresh();
+            Assert.Empty(c.Visible);
+        }
     }
 
     [Theory]

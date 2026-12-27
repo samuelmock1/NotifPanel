@@ -17,7 +17,7 @@ They come straight from the iPhone over Bluetooth. You don't need an app on the 
 - **Shows iPhone and PC notifications together**, grouped by app or newest first. Click one to open its app, if your PC has it.
 - **Panel or window.** Open it beside the Start menu, or as an ordinary window you can move, resize and pin to the taskbar.
 - **Replies.** Answer iMessages and texts from the panel. For Instagram, it opens the chat with your reply filled in, and you press Enter.
-- **Mutes** everything, one person or one app, for as long as you like. It also has focus modes, quiet hours and rules.
+- **Mutes** everything, one person or one app, for as long as you like. Focus modes and quiet hours stop pop-ups, and rules hide what you never want to see.
 - **Lets the important things through**: people you mark as VIPs, and words such as "urgent".
 - **Takes over from Windows' notifications**, if you want: click the clock or press Windows+N. Shift+click the clock for Windows' own.
 - **Keeps a searchable history**, and lets you pin or snooze a message.
@@ -63,7 +63,7 @@ NotifPanel has no server, no account and no tracking. Your notifications are nev
 
 **What it saves on your PC:**
 - The last 1,000 notifications, encrypted for your Windows account. You can turn this off, which deletes them.
-- The notifications your rules and focus modes hid. Also encrypted. You can clear this list, limit its length or stop saving it.
+- The notifications your rules hid. Also encrypted. You can clear this list, limit its length or stop saving it.
 
 ## If something doesn't work
 

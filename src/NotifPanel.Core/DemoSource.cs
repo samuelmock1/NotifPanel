@@ -9,7 +9,7 @@ public sealed class DemoSource(TimeSpan interval, TimeProvider? clock = null) : 
         ("Messages", "Mum", "Are you coming for dinner on Sunday?"),
         ("Instagram", "Weekend Plans", "Jake: who's driving on Saturday?"),
         ("Discord", "Maya (#general, Game Night)", "anyone on tonight? need one more"),
-        ("Messages", "Alex Carter", "Running 10 min late, sorry!"),
+        ("Messages", "Karl Ye", "Running 10 min late, sorry!"),
         ("Instagram", "Weekend Plans", "Priya: I can take 3 people"),
         ("Instagram", "jake.w", "sent you a reel"),
         ("WhatsApp", "Study Group", "Liam: did anyone finish question 4?"),
@@ -22,8 +22,8 @@ public sealed class DemoSource(TimeSpan interval, TimeProvider? clock = null) : 
         ("WhatsApp", "Study Group", "Sofia: library at 3?"),
         ("Messages", "+44 7700 900123", "Your demo code is 123456. Don't share it."),
         ("Calendar", "Dentist", "Tomorrow at 09:30"),
-        ("Instagram", "Flat 12", "Alex: whose turn is it to do the bins"),
-        ("Messages", "Alex Carter", "Here! Which table?"),
+        ("Instagram", "Flat 12", "Karl: whose turn is it to do the bins"),
+        ("Messages", "Karl Ye", "Here! Which table?"),
     ];
 
     private const int BacklogCount = 8;

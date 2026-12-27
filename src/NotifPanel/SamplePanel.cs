@@ -48,7 +48,7 @@ public sealed class SamplePanel
         Notice N(string app, string title, string text, int ago) =>
             new() { Key = $"sample-{app}-{ago}", SourceApp = "Phone Link", App = app, Title = title, Text = text, Time = now.AddMinutes(-ago), IsDemo = true };
         _vm.Show([], PanelOrder.ByApp, [], _ => false);
-        _vm.Show([N("Messages", "Mum", "Are you coming for dinner on Sunday?", 2), N("Messages", "Alex Carter", "Running 10 min late, sorry!", 9), N("Instagram", "Weekend Plans", "Jake: who's driving?", 14),
+        _vm.Show([N("Messages", "Mum", "Are you coming for dinner on Sunday?", 2), N("Messages", "Karl Ye", "Running 10 min late, sorry!", 9), N("Instagram", "Weekend Plans", "Jake: who's driving?", 14),
             N("Discord", "Maya", "anyone on tonight? need one more", 21), N("Gmail", "Your parcel is on its way", "Estimated delivery: tomorrow", 40)], PanelOrder.ByApp, [], _ => false);
         if (_vm.Groups[0].Cards[0] is { } first) (first.IsReplying, first.ReplyText) = (true, "On my way!");
         _vm.Seen();

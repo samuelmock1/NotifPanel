@@ -71,7 +71,7 @@ public sealed class UrgentTests : IDisposable
         var center = Center();
         center.Add(Make.Notice(text: "urgent, call me"));
         Assert.False(center.IsUrgent(center.All[0]));
-        Assert.Empty(center.Visible);
+        Assert.Empty(_popped);
     }
 
     [Fact]
@@ -81,7 +81,8 @@ public sealed class UrgentTests : IDisposable
         new MuteTimer(_settings, _clock).MuteFor(60);
         var center = Center();
         center.Add(Make.Notice(text: "are you free at 7?"));
-        Assert.Empty(center.Visible);
+        Assert.Empty(_popped);
+        Assert.Single(center.Visible);
         center.Add(Make.Notice(title: "Dad", text: "urgent, call me"));
         Assert.Equal("Dad", Assert.Single(_popped).Title);
         new TimedMutes(_settings, _clock).Add("Dad", "", 5);
@@ -89,7 +90,7 @@ public sealed class UrgentTests : IDisposable
         Assert.Single(_popped);
         _settings.Rules.Add(new() { Value = "Dad" });
         center.Refresh();
-        Assert.Empty(center.Visible);
+        Assert.DoesNotContain(center.Visible, n => n.Title == "Dad");
     }
 
     [Fact]

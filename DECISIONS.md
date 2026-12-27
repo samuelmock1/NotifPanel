@@ -39,10 +39,9 @@ the app ignores it. Limit: the backup method can't see keys while a program runn
 
 ## 6. Mute and focus modes
 - Mute only stops pop-ups. Notifications still collect silently in the panel, so nothing is lost.
-- A focus mode hides cards from the panel too. They come back when you leave the mode.
+- A focus mode only stops pop-ups; cards still arrive in the panel (changed in 58).
 - Order inside a mode: blocked person, allowed person, blocked app, allowed app, then "everything else".
-- Study starts with an empty list of people, so it hides everything until you add someone.
-  Gaming starts by showing everything in the panel but with no pop-ups.
+- Study starts with an empty list of people, so nothing pops up until you add someone. Gaming starts with no pop-ups.
 - A person's name is looked for in the title and before a colon in the text. This errs towards showing
   a message rather than losing one from somebody you chose.
 
@@ -349,3 +348,7 @@ Compact cards and pop-ups now show the time as well.
 - Closing the window keeps the app running by the clock. No pop-ups while the window is the one being used. Searching in one doesn't change the other.
 - Only the window or panel in use may take the keyboard for a reply. The hidden panel could otherwise have taken it.
 - Also fixed: changing the panel's key or the clock setting stopped "Copied" and PC health until a restart. Start is now also put back in the middle on exit.
+
+## 58. Focus modes only stop pop-ups (version 1.1.1)
+- Before, a mode also hid cards, and Study starts with nobody allowed, so the panel looked empty. Samuel wants to still see everything.
+- The lists in a mode now only choose who may pop up. Only rules hide cards. Saved modes keep working without changes.

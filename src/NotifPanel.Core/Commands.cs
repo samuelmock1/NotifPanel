@@ -7,10 +7,10 @@ public enum CommandKind { Unknown, MuteAll, UnmuteAll, Mute, Unmute, Mode, Timer
 /// <param name="Problem">What's missing, in plain words, when the kind is Unknown.</param>
 public sealed record Command(CommandKind Kind, string Person = "", string App = "", int Minutes = 0, string ModeId = "", string Problem = "");
 
-/// <summary>Understands short typed requests such as "mute Alex for 15 minutes". Simple rules on this PC, no AI service.</summary>
+/// <summary>Understands short typed requests such as "mute Karl for 15 minutes". Simple rules on this PC, no AI service.</summary>
 public static partial class Commands
 {
-    public const string Help = "Try “mute Alex for 15 minutes”, “mute Instagram for 1 hour”, “study mode” or “timer 10 minutes”.";
+    public const string Help = "Try “mute Karl for 15 minutes”, “mute Instagram for 1 hour”, “study mode” or “timer 10 minutes”.";
     private const RegexOptions Any = RegexOptions.IgnoreCase | RegexOptions.CultureInvariant;
 
     private static readonly Dictionary<string, int> Numbers = new(StringComparer.OrdinalIgnoreCase)

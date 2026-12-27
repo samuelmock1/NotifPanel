@@ -1,6 +1,6 @@
 namespace NotifPanel.Core;
 
-/// <summary>Decides which apps and people get through while it is switched on.</summary>
+/// <summary>Decides which apps and people may pop up while it is switched on. Everything still arrives in the panel.</summary>
 public sealed class FocusMode
 {
     public const string OffId = "off";
@@ -36,15 +36,14 @@ public sealed class FocusMode
     /// <summary>
     /// People count more than apps, and blocking counts more than allowing:
     /// blocked person, allowed person, blocked app, allowed app, then everything else.
-    /// Returns why it was hidden, or null if it gets through.
     /// </summary>
-    public string? WhyHidden(Notice n)
+    public bool LetsPopUp(Notice n)
     {
-        if (Id is OffId or DoNotDisturbId) return null;
-        if (BlockedPeople.Find(p => People.IsFrom(n, p)) is { } person) return $"{Name} mode blocks {person}";
-        if (AllowedPeople.Exists(p => People.IsFrom(n, p))) return null;
-        if (BlockedApps.Find(a => Filters.IsApp(n, a)) is { } app) return $"{Name} mode blocks {app}";
-        if (AllowedApps.Exists(a => Filters.IsApp(n, a))) return null;
-        return AllowOthers ? null : $"{Name} mode only lets through chosen people and apps";
+        if (Id == OffId) return true;
+        if (Id == DoNotDisturbId || !PopUps) return false;
+        if (BlockedPeople.Exists(p => People.IsFrom(n, p))) return false;
+        if (AllowedPeople.Exists(p => People.IsFrom(n, p))) return true;
+        if (BlockedApps.Exists(a => Filters.IsApp(n, a))) return false;
+        return AllowOthers || AllowedApps.Exists(a => Filters.IsApp(n, a));
     }
 }
