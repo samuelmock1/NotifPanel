@@ -1,5 +1,7 @@
 # NotifPanel
 
+Fully vibecoded app meant to replace Phone Link with more functionality! Pls lmk if there is any bugs or features you want added.
+
 Your iPhone's notifications on your Windows PC, in a panel that opens with the clock, the Start menu or a key.
 They come straight from the iPhone over Bluetooth. You don't need an app on the phone, an account or a cable.
 
