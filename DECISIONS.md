@@ -389,6 +389,6 @@ Compact cards and pop-ups now show the time as well.
 - Windows gives the keyboard to a clicked button and leaves it there, so the highlight stayed after a click. `KeyFocus` shows it only for the Tab key, and any click in the window ends it. Styles use `KeyFocus.Shown` and `KeyFocus.Within`, not `IsKeyboardFocused`.
 - The highlight has the theme's shape: a ring round lily pads, flowers, blossoms, lamps and the clock. Other buttons take their corners from `ButtonCorner`, Windows' own ones from `ControlCornerRadius`.
 
-## 64. The four pictures are public
+## 64. The four pictures are public (version 1.3.0)
 - On 27 Dec 2026 Samuel confirmed that the four pictures may be shared, so they are in git, in the public code and in the released app. This replaces what 61 says about leaving them out.
 - README and credits say that the MIT licence doesn't cover them. `--without-pictures` still makes an app without them.
