@@ -70,6 +70,8 @@ NotifPanel has no server, no account and no tracking. Your notifications are nev
 ## If something doesn't work
 
 - **No iPhone notifications?** Keep the iPhone close and unlocked, and check **Share System Notifications** (step 3 above).
+- **iPhone connected, but the panel can't reach it?** It may be paired for sound only. Remove it from the Bluetooth lists on both the PC and
+  the iPhone, and pair it again.
 - **Older ones missing?** Microsoft's Phone Link can get in the way. Close it, then press Refresh in the panel.
 - **Everything twice?** Phone Link shows its own pop-ups too. You can turn those off in Windows' notification settings.
 - **Nothing over a game?** Pop-ups can show over borderless games, but not over exclusive full screen.

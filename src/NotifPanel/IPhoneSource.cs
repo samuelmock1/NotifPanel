@@ -18,11 +18,18 @@ public sealed class IPhoneSource : INotificationSource
     /// <summary>Between tries. Windows also keeps a standing request open, so this pause misses nothing.</summary>
     private static readonly TimeSpan Retry = TimeSpan.FromSeconds(5);
     /// <summary>Windows sometimes never answers, for example after sleep. Without a limit that would end reconnecting for good.</summary>
-    private static readonly TimeSpan Patience = TimeSpan.FromSeconds(20);
+    private static readonly TimeSpan Patience = TimeSpan.FromSeconds(60);
     private static readonly TimeSpan SayAfter = TimeSpan.FromSeconds(15);
     /// <summary>How long to look before listing the paired devices again, in case one was added or removed.</summary>
     private static readonly TimeSpan Round = TimeSpan.FromMinutes(1);
-    private const string NotFound = "Can't find your iPhone over Bluetooth. Check that Bluetooth is on and the iPhone is nearby. It connects by itself once it's found.";
+    /// <summary>Paired phones that answered, but without offering their notifications.</summary>
+    private readonly ConcurrentDictionary<string, bool> _notSharing = [];
+
+    /// <summary>A phone that answered. The connection stays open until this is disposed of.</summary>
+    private sealed record Phone(string Id, BluetoothLEDevice Device, GattSession Session) : IDisposable
+    {
+        public void Dispose() { Session.Dispose(); Device.Dispose(); }
+    }
 
     private readonly CancellationTokenSource _stop = new();
     private readonly ConcurrentDictionary<string, string> _appNames = [];
@@ -52,10 +59,18 @@ public sealed class IPhoneSource : INotificationSource
     {
         while (!_stop.IsCancellationRequested)
         {
-            var problem = NotFound;
+            string? problem = null;
             try
             {
-                if (await FindAsync() is { } id && await UseAsync(id)) problem = "The iPhone disconnected. Reconnecting…";
+                using var phone = await FindAsync();
+                // It answered, so a step that fails is worth trying again while the connection is there.
+                for (var i = 0; phone != null && problem == null && i < 3; i++)
+                {
+                    if (i > 0) await Task.Delay(TimeSpan.FromSeconds(2), _stop.Token);
+                    if (await UseAsync(phone.Device)) problem = "The iPhone disconnected. Reconnecting…";
+                }
+                if (phone != null && problem == null) _notSharing[phone.Id] = phone.Device.ConnectionStatus == BluetoothConnectionStatus.Connected;
+                problem ??= await TroubleAsync();
             }
             catch (OperationCanceledException) when (_stop.IsCancellationRequested) { return; }
             catch (Exception e) { problem = $"Bluetooth problem (error 0x{e.HResult:X8}). Trying again…"; }
@@ -72,14 +87,14 @@ public sealed class IPhoneSource : INotificationSource
     /// pairing that never answers must not use up the time of the right one.
     /// </summary>
     /// <returns>The first one that answers, or null after a while.</returns>
-    private async Task<string?> FindAsync()
+    private async Task<Phone?> FindAsync()
     {
         var paired = await DeviceInformation.FindAllAsync(BluetoothLEDevice.GetDeviceSelectorFromPairingState(true)).AsTask(_stop.Token).WaitAsync(Patience);
         using var end = CancellationTokenSource.CreateLinkedTokenSource(_stop.Token);
         end.CancelAfter(Round);
         var tries = paired.Select(p => WaitForAsync(p.Id, end.Token)).ToList();
-        var say = Task.Delay(SayAfter, end.Token).ContinueWith(_ => ProblemChanged?.Invoke(NotFound), TaskContinuationOptions.OnlyOnRanToCompletion);
-        string? answered = null;
+        var say = SayTroubleAsync(end.Token);
+        Phone? answered = null;
         while (tries.Count > 0 && answered == null)
         {
             var first = await Task.WhenAny(tries);
@@ -87,19 +102,61 @@ public sealed class IPhoneSource : INotificationSource
             answered = await first;
         }
         end.Cancel();
-        await Task.WhenAll(tries); // They let go of the other devices.
-        try { await say; } catch (OperationCanceledException) { } // So it can't speak up after connecting.
+        foreach (var other in await Task.WhenAll(tries)) other?.Dispose(); // They let go of the other devices.
+        await say; // So it can't speak up after connecting.
+        if (_stop.IsCancellationRequested) answered?.Dispose();
         _stop.Token.ThrowIfCancellationRequested();
         return answered;
     }
 
+    private async Task SayTroubleAsync(CancellationToken end)
+    {
+        try
+        {
+            await Task.Delay(SayAfter, end);
+            var text = await TroubleAsync();
+            if (!end.IsCancellationRequested) ProblemChanged?.Invoke(text);
+        }
+        catch (Exception) { } // Connected meanwhile, or Bluetooth didn't say. The next round tells.
+    }
+
+    /// <summary>What is wrong, in plain words. Only looks at what Windows knows; connects to nothing.</summary>
+    private async Task<string> TroubleAsync()
+    {
+        var adapter = await BluetoothAdapter.GetDefaultAsync().AsTask().WaitAsync(Patience);
+        var radio = adapter == null ? null : await adapter.GetRadioAsync().AsTask().WaitAsync(Patience);
+        var (forData, forSound) = (false, false);
+        if (radio?.State == Windows.Devices.Radios.RadioState.On)
+        {
+            foreach (var p in await DeviceInformation.FindAllAsync(BluetoothLEDevice.GetDeviceSelectorFromPairingState(true)).AsTask().WaitAsync(Patience))
+            {
+                using var device = await BluetoothLEDevice.FromIdAsync(p.Id).AsTask().WaitAsync(Patience);
+                forData |= device?.Appearance.Category == BluetoothLEAppearanceCategories.Phone;
+            }
+            foreach (var p in await DeviceInformation.FindAllAsync(BluetoothDevice.GetDeviceSelectorFromPairingState(true)).AsTask().WaitAsync(Patience))
+            {
+                using var device = await BluetoothDevice.FromIdAsync(p.Id).AsTask().WaitAsync(Patience);
+                forSound |= device?.ClassOfDevice.MajorClass == BluetoothMajorClass.Phone;
+            }
+        }
+        return PhoneTroubles.Text(PhoneTroubles.Find(radio != null, radio?.State == Windows.Devices.Radios.RadioState.On, forData, forSound, _notSharing.Values.Any(v => v)));
+    }
+
     /// <summary>Keeps trying one device. Null if it didn't answer as an iPhone before the end.</summary>
-    private static async Task<string?> WaitForAsync(string id, CancellationToken end)
+    private async Task<Phone?> WaitForAsync(string id, CancellationToken end)
     {
         BluetoothLEDevice? device = null;
         GattSession? session = null;
+        Phone? found = null;
+        async Task HoldAsync()
+        {
+            if (session != null) return;
+            session = await GattSession.FromDeviceIdAsync(device!.BluetoothDeviceId).AsTask(end).WaitAsync(Patience, end);
+            session.MaintainConnection = true;
+        }
         try
         {
+            var asked = false;
             while (true)
             {
                 try
@@ -107,23 +164,32 @@ public sealed class IPhoneSource : INotificationSource
                     device ??= await BluetoothLEDevice.FromIdAsync(id).AsTask(end).WaitAsync(Patience, end);
                     if (device == null) return null;
                     // Windows then connects as soon as it hears the phone. Not for mice and the like: it would keep them awake.
-                    if (session == null && device.Appearance.Category == BluetoothLEAppearanceCategories.Phone)
-                    {
-                        session = await GattSession.FromDeviceIdAsync(device.BluetoothDeviceId).AsTask(end).WaitAsync(Patience, end);
-                        session.MaintainConnection = true;
-                    }
+                    var category = device.Appearance.Category;
+                    var isMarked = category == BluetoothLEAppearanceCategories.Phone;
+                    var isOther = !isMarked && category != BluetoothLEAppearanceCategories.Uncategorized;
+                    if (isMarked) await HoldAsync();
+                    // Phones first: some PCs can only connect to one device at a time.
+                    if (isOther && !asked) await Task.Delay(TimeSpan.FromSeconds(10), end);
+                    asked = true;
                     var answer = await device.GetGattServicesForUuidAsync(Service, BluetoothCacheMode.Uncached).AsTask(end).WaitAsync(Patience, end);
                     var isPhone = answer.Status == GattCommunicationStatus.Success && answer.Services.Count > 0;
                     foreach (var service in answer.Services) service.Dispose();
-                    if (isPhone) return id;
-                    if (session == null && answer.Status == GattCommunicationStatus.Success) await Task.Delay(Timeout.Infinite, end); // Something else, like a mouse: leave it alone.
+                    // A phone that answers without this service has the switch off. One that doesn't answer is out of reach.
+                    _notSharing[id] = !isPhone && isMarked && answer.Status == GattCommunicationStatus.Success;
+                    if (isPhone)
+                    {
+                        // Kept open from here on. Letting go and connecting again can fail.
+                        await HoldAsync();
+                        return found = new(id, device, session!);
+                    }
+                    if (isOther && answer.Status == GattCommunicationStatus.Success) await Task.Delay(Timeout.Infinite, end); // Something else, like a mouse: leave it alone.
                 }
                 catch (Exception) when (!end.IsCancellationRequested) { } // Bluetooth is off or busy; try again.
                 await Task.Delay(Retry, end);
             }
         }
         catch (Exception) when (end.IsCancellationRequested) { return null; }
-        finally { session?.Dispose(); device?.Dispose(); }
+        finally { if (found == null) { session?.Dispose(); device?.Dispose(); } }
     }
 
     /// <summary>Press play or pause, next or previous on the iPhone.</summary>
@@ -195,10 +261,8 @@ public sealed class IPhoneSource : INotificationSource
     }
 
     /// <summary>Listens to one device until it disconnects. False if it isn't a reachable iPhone.</summary>
-    private async Task<bool> UseAsync(string id)
+    private async Task<bool> UseAsync(BluetoothLEDevice device)
     {
-        using var device = await BluetoothLEDevice.FromIdAsync(id).AsTask().WaitAsync(Patience);
-        if (device == null) return false;
         var services = await device.GetGattServicesForUuidAsync(Service, BluetoothCacheMode.Uncached).AsTask().WaitAsync(Patience);
         if (services.Status != GattCommunicationStatus.Success || services.Services.Count == 0) return false;
         using var service = services.Services[0];
@@ -209,8 +273,6 @@ public sealed class IPhoneSource : INotificationSource
         var answers = all.FirstOrDefault(c => c.Uuid == Answers);
         if (events == null || control == null || answers == null) return false;
 
-        using var session = await GattSession.FromDeviceIdAsync(device.BluetoothDeviceId).AsTask().WaitAsync(Patience);
-        session.MaintainConnection = true;
         using var gone = CancellationTokenSource.CreateLinkedTokenSource(_stop.Token);
         void Changed(BluetoothLEDevice d, object _)
         {

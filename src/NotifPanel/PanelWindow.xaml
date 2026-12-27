@@ -308,7 +308,7 @@
                 <local:ThemeBox Style="{DynamicResource LineBox}" Visibility="{Binding Problem, Converter={StaticResource ShowIfText}}">
                     <StackPanel Margin="0,0,0,2">
                         <TextBlock Style="{DynamicResource BodyText}" Foreground="{DynamicResource Warning}" Text="{Binding Problem}"/>
-                        <TextBlock Style="{DynamicResource SmallText}" Text="Open Settings, then “Notifications from”, for help."/>
+                        <TextBlock Style="{DynamicResource SmallText}" Text="For help, open Settings, General."/>
                     </StackPanel>
                 </local:ThemeBox>
             </StackPanel>

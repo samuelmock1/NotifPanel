@@ -33,7 +33,8 @@ public partial class WelcomeWindow : Window
     {
         ConnectButton.Visibility = IsReal ? Visibility.Collapsed : Visibility.Visible;
         State.Text = !IsReal ? "Until then, the panel shows made-up messages so you can look around."
-            : _host.IPhoneConnected ? "Connected. New notifications will show up in the panel." : "Looking for your iPhone…";
+            : _host.IPhoneConnected ? "Connected. New notifications will show up in the panel."
+            : _host.PanelVm.Problem is { Length: > 0 } problem ? problem : "Looking for your iPhone…";
         Help.Visibility = IsReal && !_host.IPhoneConnected && DateTime.Now - _since > TimeSpan.FromSeconds(45) ? Visibility.Visible : Visibility.Collapsed;
     }
 

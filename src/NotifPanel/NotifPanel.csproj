@@ -9,7 +9,7 @@
     <!-- The manifest sets the monitor scaling mode because this is a WPF app; Windows Forms only draws the tray icon. -->
     <NoWarn>$(NoWarn);WFO0003</NoWarn>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>1.3.0</Version>
+    <Version>1.3.1</Version>
     <Product>NotifPanel</Product>
     <Authors>Samuel Mock</Authors>
     <Copyright>Copyright © 2026 Samuel Mock</Copyright>

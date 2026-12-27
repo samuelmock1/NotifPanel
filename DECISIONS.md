@@ -392,3 +392,9 @@ Compact cards and pop-ups now show the time as well.
 ## 64. The four pictures are public (version 1.3.0)
 - On 27 Dec 2026 Samuel confirmed that the four pictures may be shared, so they are in git, in the public code and in the released app. This replaces what 61 says about leaving them out.
 - README and credits say that the MIT licence doesn't cover them. `--without-pictures` still makes an app without them.
+
+## 65. Saying what is wrong with the iPhone (version 1.3.1)
+- A friend's iPhone was connected, but the panel said it couldn't be found. That one message stood for every problem.
+- Now it tells apart: no Bluetooth, Bluetooth off, no phone paired, paired for sound only, connected but not sharing, and out of reach. Windows lists an iPhone twice: ordinary Bluetooth for sound, and Bluetooth LE, which carries the notifications.
+- The setup guide shows the same text while it looks for the iPhone.
+- The same friend's iPhone worked with 1.0. The new way of connecting (59) had weak spots that 1.0 didn't: it let go of the phone after finding it and connected a second time, gave up a step after 20 seconds even on a busy PC, and asked a device of unclear type only once a minute. Now the first connection is kept, a step gets 60 seconds, and phones are asked before other devices. Whether this was the cause isn't proven.
