@@ -23,7 +23,7 @@ public static class PhoneTroubles
         PhoneTrouble.NoBluetooth => "This PC has no Bluetooth, or it isn't working. NotifPanel needs it to reach your iPhone.",
         PhoneTrouble.BluetoothOff => "Bluetooth is off on this PC. Turn it on to get your iPhone's notifications.",
         PhoneTrouble.NotPaired => "No iPhone is paired with this PC yet. Pair it in Windows' Bluetooth settings.",
-        PhoneTrouble.SoundOnly => "Your iPhone is paired for sound only. Remove it from the Bluetooth lists on both the PC and the iPhone, then pair it again.",
+        PhoneTrouble.SoundOnly => "Your iPhone is paired for sound only, so it can't send notifications. Press Finish pairing in the setup guide.",
         PhoneTrouble.NotSharing => "Your iPhone is connected, but it isn't sharing its notifications. On the iPhone, open Settings, Bluetooth, tap the i beside this PC and turn on Share System Notifications.",
         _ => "Can't reach your iPhone over Bluetooth. Keep it nearby with Bluetooth on. It connects by itself once it's found."
     };

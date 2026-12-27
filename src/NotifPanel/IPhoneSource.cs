@@ -31,6 +31,10 @@ public sealed class IPhoneSource : INotificationSource
         public void Dispose() { Session.Dispose(); Device.Dispose(); }
     }
 
+    /// <summary>For testing: which step failed and why. Never has names, addresses or text from the phone.</summary>
+    internal Action<string>? Trace { get; set; }
+    private string _step = "connecting";
+
     private readonly CancellationTokenSource _stop = new();
     private readonly ConcurrentDictionary<string, string> _appNames = [];
 
@@ -64,16 +68,27 @@ public sealed class IPhoneSource : INotificationSource
             {
                 using var phone = await FindAsync();
                 // It answered, so a step that fails is worth trying again while the connection is there.
+                Exception? failed = null;
                 for (var i = 0; phone != null && problem == null && i < 3; i++)
                 {
                     if (i > 0) await Task.Delay(TimeSpan.FromSeconds(2), _stop.Token);
-                    if (await UseAsync(phone.Device)) problem = "The iPhone disconnected. Reconnecting…";
+                    failed = null;
+                    try { if (await UseAsync(phone.Device)) problem = "The iPhone disconnected. Reconnecting…"; }
+                    catch (Exception e) when (!_stop.IsCancellationRequested)
+                    {
+                        failed = e;
+                        Trace?.Invoke($"{_step}: 0x{e.HResult:X8} {e.GetType().Name}, phone {phone.Device.ConnectionStatus}");
+                    }
                 }
-                if (phone != null && problem == null) _notSharing[phone.Id] = phone.Device.ConnectionStatus == BluetoothConnectionStatus.Connected;
+                if (phone != null && problem == null)
+                {
+                    if (failed != null) problem = $"Found your iPhone, but {_step} didn't work (error 0x{failed.HResult:X8}). Trying again…";
+                    else _notSharing[phone.Id] = phone.Device.ConnectionStatus == BluetoothConnectionStatus.Connected;
+                }
                 problem ??= await TroubleAsync();
             }
             catch (OperationCanceledException) when (_stop.IsCancellationRequested) { return; }
-            catch (Exception e) { problem = $"Bluetooth problem (error 0x{e.HResult:X8}). Trying again…"; }
+            catch (Exception e) { Trace?.Invoke($"looking: 0x{e.HResult:X8} {e.GetType().Name} {e.StackTrace?.Split('\n').FirstOrDefault(l => l.Contains("IPhoneSource"))?.Trim()}"); problem = $"Bluetooth problem (error 0x{e.HResult:X8}). Trying again…"; }
             IsConnected = false;
             BatteryChanged?.Invoke(null);
             MusicChanged?.Invoke(null);
@@ -130,14 +145,14 @@ public sealed class IPhoneSource : INotificationSource
         {
             foreach (var p in await DeviceInformation.FindAllAsync(BluetoothLEDevice.GetDeviceSelectorFromPairingState(true)).AsTask().WaitAsync(Patience))
             {
-                using var device = await BluetoothLEDevice.FromIdAsync(p.Id).AsTask().WaitAsync(Patience);
-                forData |= device?.Appearance.Category == BluetoothLEAppearanceCategories.Phone;
+                try
+                {
+                    using var device = await BluetoothLEDevice.FromIdAsync(p.Id).AsTask().WaitAsync(Patience);
+                    forData |= device?.Appearance.Category == BluetoothLEAppearanceCategories.Phone;
+                }
+                catch (Exception e) { Trace?.Invoke($"kind of device: 0x{e.HResult:X8}"); } // Windows can't say while it is away.
             }
-            foreach (var p in await DeviceInformation.FindAllAsync(BluetoothDevice.GetDeviceSelectorFromPairingState(true)).AsTask().WaitAsync(Patience))
-            {
-                using var device = await BluetoothDevice.FromIdAsync(p.Id).AsTask().WaitAsync(Patience);
-                forSound |= device?.ClassOfDevice.MajorClass == BluetoothMajorClass.Phone;
-            }
+            forSound = (await IPhonePairing.KnownNamesAsync()).Count > 0;
         }
         return PhoneTroubles.Text(PhoneTroubles.Find(radio != null, radio?.State == Windows.Devices.Radios.RadioState.On, forData, forSound, _notSharing.Values.Any(v => v)));
     }
@@ -184,7 +199,7 @@ public sealed class IPhoneSource : INotificationSource
                     }
                     if (isOther && answer.Status == GattCommunicationStatus.Success) await Task.Delay(Timeout.Infinite, end); // Something else, like a mouse: leave it alone.
                 }
-                catch (Exception) when (!end.IsCancellationRequested) { } // Bluetooth is off or busy; try again.
+                catch (Exception e) when (!end.IsCancellationRequested) { Trace?.Invoke($"waiting: 0x{e.HResult:X8} {e.GetType().Name}"); } // Bluetooth is off or busy; try again.
                 await Task.Delay(Retry, end);
             }
         }
@@ -263,9 +278,11 @@ public sealed class IPhoneSource : INotificationSource
     /// <summary>Listens to one device until it disconnects. False if it isn't a reachable iPhone.</summary>
     private async Task<bool> UseAsync(BluetoothLEDevice device)
     {
+        _step = "asking for notifications";
         var services = await device.GetGattServicesForUuidAsync(Service, BluetoothCacheMode.Uncached).AsTask().WaitAsync(Patience);
         if (services.Status != GattCommunicationStatus.Success || services.Services.Count == 0) return false;
         using var service = services.Services[0];
+        _step = "opening notifications";
         await service.OpenAsync(GattSharingMode.SharedReadAndWrite).AsTask().WaitAsync(Patience);
         var all = (await service.GetCharacteristicsAsync(BluetoothCacheMode.Uncached).AsTask().WaitAsync(Patience)).Characteristics;
         var events = all.FirstOrDefault(c => c.Uuid == Events);
@@ -297,6 +314,7 @@ public sealed class IPhoneSource : INotificationSource
         {
             // Answers first, so none is missed once events start.
             const GattClientCharacteristicConfigurationDescriptorValue notify = GattClientCharacteristicConfigurationDescriptorValue.Notify;
+            _step = "signing up for notifications";
             // Off and on again: a fresh sign-up makes the iPhone resend what is still in its notification centre.
             await events.WriteClientCharacteristicConfigurationDescriptorAsync(GattClientCharacteristicConfigurationDescriptorValue.None).AsTask().WaitAsync(Patience);
             if (await answers.WriteClientCharacteristicConfigurationDescriptorAsync(notify).AsTask().WaitAsync(Patience) != GattCommunicationStatus.Success ||

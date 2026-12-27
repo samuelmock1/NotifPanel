@@ -398,3 +398,14 @@ Compact cards and pop-ups now show the time as well.
 - Now it tells apart: no Bluetooth, Bluetooth off, no phone paired, paired for sound only, connected but not sharing, and out of reach. Windows lists an iPhone twice: ordinary Bluetooth for sound, and Bluetooth LE, which carries the notifications.
 - The setup guide shows the same text while it looks for the iPhone.
 - The same friend's iPhone worked with 1.0. The new way of connecting (59) had weak spots that 1.0 didn't: it let go of the phone after finding it and connected a second time, gave up a step after 20 seconds even on a busy PC, and asked a device of unclear type only once a minute. Now the first connection is kept, a step gets 60 seconds, and phones are asked before other devices. Whether this was the cause isn't proven.
+
+## 66. A failed connection step is tried again (version 1.3.2)
+- Samuel's own setup guide showed "Bluetooth problem (error 0x80004005)". Windows gives that general error when a step fails, for example because the phone drops out halfway. One failed step threw the found phone away.
+- Now a step that fails is tried up to three times while the connection is held, and the message names the step. The error itself didn't come back in testing, so the cause is a guess.
+
+## 67. NotifPanel pairs the iPhone itself (version 1.4.0)
+- Windows' own settings paired a friend's iPhone for sound only, every time. Without a Bluetooth LE pairing the iPhone doesn't show "Share System Notifications". Samuel doesn't want people to need Phone Link.
+- "Finish pairing" in the setup guide listens for Apple devices close by, reads their name and model, and pairs the iPhone that is already paired for sound, or else the closest iPhone. The user compares a code on both screens. Nothing is paired without pressing the button and accepting on the iPhone.
+- Only runs on that button. It asks nearby Apple devices for their name and model, saves nothing and sends nothing on.
+- Seen in testing: asking Windows for a paired device's kind (`ClassOfDevice`) throws now and then. 1.3.1 did that to choose its message, so this may be where the error in 66 came from. The kind now comes from the list of paired devices.
+- Finding the iPhone was tested on Samuel's PC. The pairing itself wasn't, because that iPhone is paired already; the friend's PC is the first real try.

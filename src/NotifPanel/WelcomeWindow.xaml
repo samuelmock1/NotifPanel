@@ -34,14 +34,23 @@
                 </StackPanel></ContentControl>
                 <ContentControl Style="{DynamicResource GuideStep}" Tag="6"><StackPanel>
                     <TextBlock Style="{DynamicResource BodyText}">Turn on <Bold>Share System Notifications</Bold>.</TextBlock>
-                    <TextBlock Style="{DynamicResource SmallText}" Margin="0,3,0,0" Text="Not there? Turn the iPhone's Bluetooth off and on in its Settings, and look again after step 7."/>
+                    <TextBlock Style="{DynamicResource SmallText}" Margin="0,3,0,0" Text="Not there? Then the iPhone is paired for sound only. Go on to step 7 and press Finish pairing there."/>
                 </StackPanel></ContentControl>
                 <ContentControl Style="{DynamicResource GuideStep}" Tag="7"><StackPanel>
                     <TextBlock Style="{DynamicResource BodyText}">Connect NotifPanel to your iPhone.</TextBlock>
                     <Button x:Name="ConnectButton" Content="Connect my iPhone" Click="Connect" Margin="0,6,0,0"/>
                     <TextBlock x:Name="State" Style="{DynamicResource BodyText}" Margin="0,6,0,0" AutomationProperties.LiveSetting="Polite"/>
+                    <StackPanel x:Name="Fix" Visibility="Collapsed" Margin="0,8,0,0">
+                        <Button x:Name="FixButton" Content="Finish pairing" Click="FinishPairing"/>
+                        <TextBlock Style="{DynamicResource SmallText}" Margin="0,4,0,0" Text="Makes the Bluetooth connection that carries notifications. Keep the iPhone unlocked, on its Bluetooth screen, right beside the PC."/>
+                    </StackPanel>
+                    <TextBlock x:Name="FixState" Style="{DynamicResource BodyText}" Margin="0,6,0,0" Visibility="Collapsed" AutomationProperties.LiveSetting="Assertive"/>
+                    <StackPanel x:Name="CodeQuestion" Orientation="Horizontal" Visibility="Collapsed" Margin="0,6,0,0">
+                        <Button Content="Yes, the same" Click="SameCode"/>
+                        <Button Content="No" Click="OtherCode" Margin="8,0,0,0"/>
+                    </StackPanel>
                     <TextBlock x:Name="Help" Style="{DynamicResource SmallText}" Margin="0,4,0,0" Visibility="Collapsed"
-                               Text="Still nothing after a minute? Keep the iPhone close and unlocked. If it is paired but never connects, remove it from both Bluetooth lists and pair it again. If that doesn't help, pair it once with Microsoft's Phone Link app, then close Phone Link."/>
+                               Text="Still nothing after a minute? Keep the iPhone close and unlocked. If Finish pairing doesn't help either, remove the iPhone from this PC's Bluetooth list, choose Forget This Device on the iPhone, and start again at step 1."/>
                 </StackPanel></ContentControl>
 
                 <TextBlock Style="{DynamicResource TitleText}" Margin="0,24,0,2" Text="Reply to texts and iMessages (optional)"/>

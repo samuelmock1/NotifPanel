@@ -23,7 +23,7 @@ public partial class WelcomeWindow : Window
         (Clock.IsChecked, WithStart.IsChecked, StartUp.IsChecked) = (s.ReplaceClock, s.OpenWithStart, s.StartWithWindows);
         if (IsReal) _since = DateTime.Now;
         _timer = new(TimeSpan.FromSeconds(1), DispatcherPriority.Background, (_, _) => ShowState(), Dispatcher);
-        Closed += (_, _) => _timer.Stop();
+        Closed += (_, _) => { _timer.Stop(); _code?.TrySetResult(false); };
         ShowState();
     }
 
@@ -35,6 +35,8 @@ public partial class WelcomeWindow : Window
         State.Text = !IsReal ? "Until then, the panel shows made-up messages so you can look around."
             : _host.IPhoneConnected ? "Connected. New notifications will show up in the panel."
             : _host.PanelVm.Problem is { Length: > 0 } problem ? problem : "Looking for your iPhone…";
+        Fix.Visibility = _pairing || IsReal && !_host.IPhoneConnected && _host.PanelVm.Problem.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        if (_host.IPhoneConnected && !_pairing) FixState.Visibility = Visibility.Collapsed;
         Help.Visibility = IsReal && !_host.IPhoneConnected && DateTime.Now - _since > TimeSpan.FromSeconds(45) ? Visibility.Visible : Visibility.Collapsed;
     }
 
@@ -47,6 +49,46 @@ public partial class WelcomeWindow : Window
         // For this PC's own notifications. The iPhone's arrive without it.
         try { await WindowsSource.AskForAccessAsync(); } catch (Exception) { }
     }
+
+    /// <summary>For pictures: the guide while it asks about the code.</summary>
+    internal void TestFix()
+    {
+        _pairing = true;
+        ConnectButton.Visibility = Visibility.Collapsed;
+        (State.Text, FixButton.IsEnabled) = (PhoneTroubles.Text(PhoneTrouble.SoundOnly), false);
+        (FixState.Text, FixState.Visibility) = ("Does your iPhone show 123456? Accept it there too.", Visibility.Visible);
+        Fix.Visibility = CodeQuestion.Visibility = Visibility.Visible;
+        FixButton.BringIntoView();
+        _timer.Stop();
+    }
+
+    private bool _pairing;
+    private TaskCompletionSource<bool>? _code;
+
+    private async void FinishPairing(object sender, RoutedEventArgs e)
+    {
+        if (_host.IsTest) return;
+        (_pairing, FixButton.IsEnabled) = (true, false);
+        void Tell(string text) => Dispatcher.BeginInvoke(() => (FixState.Text, FixState.Visibility) = (text, Visibility.Visible));
+        try
+        {
+            var (done, text) = await Task.Run(() => IPhonePairing.RunAsync(Tell, code => Dispatcher.InvokeAsync(() =>
+            {
+                Tell($"Does your iPhone show {code}? Accept it there too.");
+                CodeQuestion.Visibility = Visibility.Visible;
+                return (_code = new()).Task;
+            }).Task.Unwrap()));
+            Tell(text);
+            if (done) _host.ReconnectPhone();
+        }
+        catch (Exception problem) { Tell($"Pairing didn't work (error 0x{problem.HResult:X8}). Turn Bluetooth off and on, on both, and try again."); }
+        CodeQuestion.Visibility = Visibility.Collapsed;
+        (_pairing, FixButton.IsEnabled) = (false, true);
+    }
+
+    private void SameCode(object sender, RoutedEventArgs e) => Answer(true);
+    private void OtherCode(object sender, RoutedEventArgs e) => Answer(false);
+    private void Answer(bool same) { CodeQuestion.Visibility = Visibility.Collapsed; _code?.TrySetResult(same); }
 
     private async void AskForReplies(object sender, RoutedEventArgs e)
     {

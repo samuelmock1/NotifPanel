@@ -359,6 +359,7 @@ public partial class PanelWindow : Window
     private void ClearAll(object sender, RoutedEventArgs e) => _host.Dismiss(_host.Center.Visible.Where(n => !_host.Center.IsPinned(n)).ToList());
     private void OpenSettings(object sender, RoutedEventArgs e) => _host.OpenSettings();
     private void Refresh(object sender, RoutedEventArgs e) => _ = _host.RefreshAsync();
+    private void OpenGuide(object sender, RoutedEventArgs e) => _host.OpenGuide();
     private void RefreshWithoutPhoneLink(object sender, RoutedEventArgs e) => _ = _host.RefreshAsync(closePhoneLink: true);
     /// <summary>The history is shown in place of the cards.</summary>
     internal bool IsSearching { get; private set; }

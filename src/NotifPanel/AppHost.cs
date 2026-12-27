@@ -444,6 +444,9 @@ public sealed class AppHost : IDisposable
         finally { _refreshing = false; }
     }
 
+    /// <summary>After pairing: look for the iPhone again right away.</summary>
+    public void ReconnectPhone() { _runningSource = default; StartSource(keepCards: true); }
+
     private void StartSource(bool keepCards = false)
     {
         var wanted = (Settings.Source, Settings.Source == SourceKind.Demo ? Settings.DemoEverySeconds : 0, Settings.IPhoneDirect);

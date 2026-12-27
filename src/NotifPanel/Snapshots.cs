@@ -723,6 +723,9 @@ internal static class Snapshots
         Native.ShowQuietly(guide);
         await Task.Delay(250);
         picture(guide, "guide");
+        guide.TestFix();
+        await Task.Delay(250);
+        picture(guide, "guide-fix");
         guide.Close();
         Log.WriteLine($"Guide: first time {host.IsFirstTime}; credits {GeneralPage.Credits().Length} letters");
         // The studio, while the app itself has the HUD theme: the preview must not depend on that.
