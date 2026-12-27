@@ -201,8 +201,14 @@ public static partial class Native
     }
 
     /// <summary>Dark or light, to match the theme.</summary>
-    public static void MatchTitleBar(Window window)
+    /// <param name="colour">Exactly this colour, where Windows can (Windows 11).</param>
+    public static void MatchTitleBar(Window window, System.Windows.Media.Color? colour = null)
     {
+        if (colour is { } c)
+        {
+            var mixed = c.R | c.G << 8 | c.B << 16;
+            _ = DwmSetWindowAttribute(new WindowInteropHelper(window).EnsureHandle(), 35, ref mixed, sizeof(int));
+        }
         var on = Themes.Now.Light ? 0 : 1;
         _ = DwmSetWindowAttribute(new WindowInteropHelper(window).EnsureHandle(), 20, ref on, sizeof(int));
     }

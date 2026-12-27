@@ -86,6 +86,7 @@ public static class Menus
     /// <summary>Asks in the panel itself, or in a small window if the panel is closed (from the tray icon).</summary>
     private static void AskMinutes(AppHost host, string question, Action<int> choose)
     {
+        if (host.AsWindow is { IsActive: true } window) { window.AskTime(question, choose); return; }
         if (host.Panel.IsOpen) { host.Panel.AskTime(question, choose); return; }
         var answer = InputDialog.Ask("NotifPanel", question, "45 minutes", text => Commands.ReadTime(text) != null ? null : TimeHelp);
         if (answer != null && Commands.ReadTime(answer) is { } minutes) choose(minutes);

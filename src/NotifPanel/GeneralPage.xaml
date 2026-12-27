@@ -24,6 +24,12 @@
         <Button Content="Send one" Click="SendDemo"/>
     </HeaderedContentControl>
 
+    <TextBlock Style="{DynamicResource SectionText}" Text="As a window"/>
+    <CheckBox x:Name="AsWindow" Style="{DynamicResource SwitchRow}" Content="Open NotifPanel as a window" Tag="When you start it yourself or from the taskbar. The key, the clock and Start still open the side panel." Click="Changed"/>
+    <HeaderedContentControl Style="{DynamicResource SettingRow}" Header="Show the window now">
+        <Button Content="Open" Click="ShowWindow"/>
+    </HeaderedContentControl>
+
     <TextBlock Style="{DynamicResource SectionText}" Text="Opening the panel"/>
     <HeaderedContentControl Style="{DynamicResource SettingRow}" Header="Key" Tag="Click the box, then press the key you want. Other programs won't get that key.">
         <TextBox x:Name="HotkeyBox" Width="200" IsReadOnly="True" AutomationProperties.Name="Panel hotkey"

@@ -237,12 +237,8 @@ public sealed class PanelVm : Observable
     private readonly GroupVm _everything = new("Everything else", "…");
 
     public ObservableCollection<GroupVm> Groups { get; } = [];
-    public bool IsEmpty => !IsSearching && Groups.Count == 0;
+    public bool IsEmpty => Groups.Count == 0;
     public bool IsReplying => _cards.Values.Any(c => c.IsReplying);
-    private bool _isSearching;
-    /// <summary>The history is shown in place of the cards.</summary>
-    public bool IsSearching { get => _isSearching; set { Set(ref _isSearching, value); Raise(nameof(IsListing)); Raise(nameof(IsEmpty)); } }
-    public bool IsListing => !IsSearching;
     private string _refreshNote = "";
     private bool _phoneLinkInTheWay;
     public string RefreshNote { get => _refreshNote; set => Set(ref _refreshNote, value); }

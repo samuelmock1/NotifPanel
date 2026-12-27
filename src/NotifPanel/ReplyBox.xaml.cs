@@ -34,7 +34,8 @@ public partial class ReplyBox : UserControl
 
     public void TakeKeyboard()
     {
-        if (!Quiet) Dispatcher.BeginInvoke(() => Input.Focus());
+        // Asked at the last moment, because the panel may be about to open.
+        if (!Quiet) Dispatcher.BeginInvoke(() => { if (Window.GetWindow(this) is not PanelWindow { MayTakeKeyboard: false }) Input.Focus(); });
     }
 
     private void OpenIfActive()

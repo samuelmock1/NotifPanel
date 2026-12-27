@@ -17,6 +17,56 @@ internal static class Snapshots
 {
     private static readonly StringWriter Log = new();
 
+    /// <summary>The panel as an ordinary window, in every theme, and beside the real panel.</summary>
+    private static async Task WindowAsync(AppHost host, Action<Control, string> picture)
+    {
+        var was = host.Settings.ThemeId;
+        host.PanelVm.Weather = new(new("⛅", "Partly cloudy", 23, 16, 26, 20, "°C"), "London, England, United Kingdom");
+        host.ShowPanel();
+        host.ShowWindow();
+        var window = host.AsWindow!;
+        await Task.Delay(300);
+        Log.WriteLine($"Window: open {window.IsInView}, panel closed {!host.Panel.IsOpen}, title bar {window.WindowStyle}, can resize {window.ResizeMode}, on top {window.Topmost}");
+        foreach (var theme in Theme.BuiltIn)
+        {
+            host.Settings.ThemeId = theme.Id;
+            host.Apply();
+            await Task.Delay(250);
+            picture(window, $"window-{theme.Id}");
+        }
+        host.Settings.ThemeId = Theme.Default.Id;
+        host.Apply();
+        (window.Width, window.Height) = (760, 620);
+        await Task.Delay(200);
+        picture(window, "window-wide");
+        (window.Width, window.Height) = (340, 420);
+        await Task.Delay(200);
+        picture(window, "window-small");
+        (window.Width, window.Height) = (420, 860);
+        // Searching in one of them must not disturb the other.
+        window.SearchHistory("mum");
+        host.ShowPanel();
+        await Task.Delay(300);
+        var panelLists = !host.Panel.IsSearching;
+        host.TogglePanel();
+        await Task.Delay(300);
+        picture(window, "window-search");
+        Log.WriteLine($"Window: panel opens beside it {panelLists}, still searching after the panel closed {window.IsSearching}, still open {window.IsInView}");
+        Log.WriteLine($"Window: hidden panel may take the keyboard {host.Panel.MayTakeKeyboard}");
+        var asked = 0;
+        window.AskTime("Mute everything for how long?", minutes => asked = minutes);
+        Log.WriteLine($"Window: asks for a time {window.TestAnswer("20 minutes")}, {asked}");
+        window.Close();
+        await Task.Delay(100);
+        var gone = host.AsWindow == null;
+        host.ShowWindow();
+        Log.WriteLine($"Window: closed {gone}, opens again {host.AsWindow is { IsInView: true } && host.AsWindow != window}");
+        host.AsWindow!.Close();
+        host.PanelVm.Weather = null;
+        host.Settings.ThemeId = was;
+        host.Apply();
+    }
+
     public static async Task RunAsync(AppHost host, string folder, int? instagramPart, bool themes = false, bool popUps = false, bool readme = false, int? memory = null)
     {
         Directory.CreateDirectory(folder);
@@ -621,7 +671,7 @@ internal static class Snapshots
             host.ShowPanel();
         }
         host.Apply();
-        Log.WriteLine($"Search closed with the panel: {host.PanelVm.IsListing}");
+        Log.WriteLine($"Search closed with the panel: {!host.Panel.IsSearching}");
         // Pin two, clear the rest the way the button does, and look.
         foreach (var n in host.Center.Visible.Skip(1).Take(2)) host.Center.SetPinned(n, true);
         host.PanelVm.RefreshNote = "Your iPhone didn't send older notifications again. Phone Link is open, which can prevent that.";
@@ -637,6 +687,7 @@ internal static class Snapshots
         foreach (var t in host.Settings.OwnThemes.ToList()) host.DeleteTheme(t.Id);
         Log.WriteLine($"Deleted: own themes {host.Settings.OwnThemes.Count}, in use {Themes.Now.Id}, pictures left {Directory.GetFiles(host.IconFolder).Length}");
         host.Apply();
+        await WindowAsync(host, picture);
         Log.WriteLine($"Themes: {Theme.BuiltIn.Count} shown, back to {Themes.Now.Id}");
     }
 

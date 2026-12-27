@@ -341,3 +341,11 @@ Compact cards and pop-ups now show the time as well.
 - Version 1.0 kept the text of hidden notifications readable in `hidden.json`. It is now in `hidden.dat`, encrypted for the Windows account like the history.
 - At the first start the old list is saved encrypted, and only then is the readable copy deleted. If the old file is in use, it tries again at the next start.
 - This doesn't protect against a program running in the same Windows account. Nothing the app can do on its own would.
+
+## 57. NotifPanel as an ordinary window (version 1.1.0)
+- Samuel asked for a standalone app like Phone Link that shows the panel. It is a second window of the same app, not a second program: two programs
+  would compete for the Bluetooth connection to the iPhone. It uses the panel's own contents, so both always look the same, in every theme.
+- Starting the app by hand or from the taskbar opens the window (Settings, General can change that). The key, the clock and Start still open the side panel.
+- Closing the window keeps the app running by the clock. No pop-ups while the window is the one being used. Searching in one doesn't change the other.
+- Only the window or panel in use may take the keyboard for a reply. The hidden panel could otherwise have taken it.
+- Also fixed: changing the panel's key or the clock setting stopped "Copied" and PC health until a restart. Start is now also put back in the middle on exit.

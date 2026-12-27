@@ -32,6 +32,10 @@ public sealed class AppHost : IDisposable
     public HiddenLog Hidden { get; }
     public PanelVm PanelVm { get; } = new();
     public PanelWindow Panel { get; }
+    /// <summary>The same contents in an ordinary window, while it is open.</summary>
+    public PanelWindow? AsWindow { get; private set; }
+    /// <summary>The user has the messages in front of them, so pop-ups would only repeat them.</summary>
+    public bool IsLooking => Panel.IsOpen || AsWindow is { IsActive: true, IsInView: true };
     /// <summary>The pop-ups, in the chosen style.</summary>
     public PopUpWindow Banners { get; private set; }
     private PopUpStyle _popUpStyle;
@@ -69,7 +73,7 @@ public sealed class AppHost : IDisposable
         _autoGaming = new AutoGaming(Settings);
         Panel = new PanelWindow(this);
         Banners = new BannerWindow(this);
-        Center.PopUp += n => { if (!Panel.IsOpen) Banners.Pop(n); };
+        Center.PopUp += n => { if (!IsLooking) Banners.Pop(n); };
         Tray = new TrayIcon(this);
         _soon = new DispatcherTimer(DispatcherPriority.Background, _dispatcher) { Interval = TimeSpan.FromMilliseconds(400) };
         _soon.Tick += (_, _) => Apply();
@@ -158,7 +162,7 @@ public sealed class AppHost : IDisposable
 
     private void EverySecond()
     {
-        if (_tidyAt != 0 && Environment.TickCount64 > _tidyAt && !IsTest && !Panel.IsOpen && _settingsWindow == null && _welcome == null && Banners.Cards.Count == 0)
+        if (_tidyAt != 0 && Environment.TickCount64 > _tidyAt && !IsTest && !Panel.IsOpen && AsWindow is not { IsInView: true } && _settingsWindow == null && _welcome == null && Banners.Cards.Count == 0)
         {
             (_tidyAt, _tidied) = (0, Environment.TickCount64);
             Tidy();
@@ -167,7 +171,7 @@ public sealed class AppHost : IDisposable
         Center.WakeDue();
         if (Timer.TakeFinished() is { } finished) TimeIsUp(finished);
         // Also while closed, so everything is in place when the panel opens. Weather and calendar still go online only every so often.
-        if (Panel.IsOpen || _ticks++ % 3 == 0) RefreshWidgets();
+        if (Panel.IsOpen || AsWindow is { IsInView: true } || _ticks++ % 3 == 0) RefreshWidgets();
         // Test runs shouldn't depend on what is open on the PC.
         if (!IsTest && ++_seconds % 3 == 0 && _autoGaming.Update(Settings.AutoGaming && _games.IsPlaying()))
         {
@@ -198,7 +202,7 @@ public sealed class AppHost : IDisposable
     private void TimeIsUp(Notice finished)
     {
         Center.Add(finished);
-        if (!Panel.IsOpen) Banners.Pop(finished);
+        if (!IsLooking) Banners.Pop(finished);
         if (!Quiet) System.Media.SystemSounds.Exclamation.Play();
         Apply();
     }
@@ -228,9 +232,6 @@ public sealed class AppHost : IDisposable
             Hotkey.Start(combo, Settings.ReplaceClock);
             _runningHotkey = combo;
             _clock?.Dispose();
-        Clipboard?.Dispose();
-        _health?.Dispose();
-        if (_startMenu != null) PlaceClosedStart(home: true);
             _clock = Settings.ReplaceClock ? new ClockButton(ClockPressed, ClockClicked) : null;
         }
         // Test runs never touch the Windows start-up list.
@@ -263,7 +264,7 @@ public sealed class AppHost : IDisposable
         var theme = Theme.Find(Settings.ThemeId, Settings.OwnThemes);
         if (theme != Themes.Now) AppIcons.Use(theme.Icons, IconFolder);
         Themes.Apply(theme);
-        if (Panel.IsOpen) RefreshWidgets();
+        if (Panel.IsOpen || AsWindow is { IsInView: true }) RefreshWidgets();
         Center.Refresh();
         UpdateStatus();
     }
@@ -604,6 +605,7 @@ public sealed class AppHost : IDisposable
     /// <summary>Asks once for a chat's web address, for the Reply button.</summary>
     public void LinkChat(Notice n)
     {
+        var inWindow = AsWindow is { IsActive: true };
         Panel.SlideOut();
         var url = InputDialog.Ask("Link this chat",
             Replies.IsDiscord(n.App)
@@ -615,7 +617,7 @@ public sealed class AppHost : IDisposable
             Replies.Link(n, url, Settings);
             Apply();
         }
-        ShowPanel();
+        if (inWindow) ShowWindow(); else ShowPanel();
     }
 
     /// <summary>The window with a reply waiting in it, if there is one.</summary>
@@ -664,7 +666,7 @@ public sealed class AppHost : IDisposable
         card.ReplyNote = note;
         if (sent) return;
         GiveBack(card, text, note);
-        if (!Panel.IsOpen) Banners.Tell(card.Notice, note + " Your reply is kept in the panel.");
+        if (!IsLooking) Banners.Tell(card.Notice, note + " Your reply is kept in the panel.");
     }
 
     /// <summary>Put an unsent reply on the panel's card for the same notification, unless one is being typed there.</summary>
@@ -744,6 +746,27 @@ public sealed class AppHost : IDisposable
         Panel.SlideIn();
     }
 
+    /// <summary>Open the ordinary window, or bring it to the front.</summary>
+    public void ShowWindow()
+    {
+        Panel.SlideOut();
+        if (AsWindow == null)
+        {
+            AsWindow = new PanelWindow(this, asWindow: true);
+            AsWindow.Closed += (_, _) =>
+            {
+                AsWindow = null;
+                if (!Panel.IsOpen) PanelVm.DrawFewer();
+                TidySoon();
+            };
+        }
+        AsWindow.ShowAsWindow();
+        RefreshWidgets();
+    }
+
+    /// <summary>The app was started by hand, or its button in the taskbar was clicked.</summary>
+    public void OpenByHand() { if (Settings.OpensAsWindow) ShowWindow(); else ShowPanel(); }
+
     /// <summary>Open the panel on the monitor whose clock was clicked, or close it.</summary>
     private bool _clockCloses;
 
@@ -799,6 +822,9 @@ public sealed class AppHost : IDisposable
         Center.SaveHistory();
         Hotkey.Dispose();
         _clock?.Dispose();
+        Clipboard?.Dispose();
+        _health?.Dispose();
+        if (_startMenu != null) PlaceClosedStart(home: true);
         _startMenu?.Dispose();
         if (_soon.IsEnabled) _settingsFile.Save(Settings);
         _soon.Stop();

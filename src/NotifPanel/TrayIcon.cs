@@ -37,6 +37,7 @@ public sealed class TrayIcon : IDisposable
         var menu = Menus.New();
         menu.Placement = PlacementMode.MousePoint;
         menu.Items.Add(Menus.Item("Open panel", _host.ShowPanel));
+        menu.Items.Add(Menus.Item("Open as a window", _host.ShowWindow));
         menu.Items.Add(Menus.Item("Windows' calendar and notifications", ClockButton.OpenWindowsOwn));
         menu.Items.Add(new Separator());
         menu.Items.Add(new MenuItem { Header = "Focus mode", IsEnabled = false });

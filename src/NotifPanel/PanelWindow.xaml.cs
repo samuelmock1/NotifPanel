@@ -21,15 +21,17 @@ public partial class PanelWindow : Window
     private PanelEdge _edge;
     private long _closedByClickAway;
 
-    public PanelWindow(AppHost host)
+    /// <param name="asWindow">An ordinary window instead of a panel at the side of the screen.</param>
+    public PanelWindow(AppHost host, bool asWindow = false)
     {
-        _host = host;
+        (_host, _isWindow) = (host, asWindow);
         InitializeComponent();
         ShowActivated = !host.Quiet;
         DataContext = host.PanelVm;
+        if (asWindow) { PreviewTextInput += TypedAnywhere; BecomeWindow(); return; }
         SourceInitialized += (_, _) => Native.MakeToolWindow(this, neverFocus: false);
         PreviewTextInput += TypedAnywhere;
-        KeyDown += (_, e) => { if (e.Key != Key.Escape) return; if (_host.PanelVm.IsSearching) EndSearch(); else SlideOut(); };
+        KeyDown += (_, e) => { if (e.Key != Key.Escape) return; if (IsSearching) EndSearch(); else SlideOut(); };
         Closing += (_, e) => { e.Cancel = true; SlideOut(); }; // Alt+F4 only hides it.
         Deactivated += (_, _) => Dispatcher.BeginInvoke(() =>
         {
@@ -123,7 +125,9 @@ public partial class PanelWindow : Window
         if (_host.Quiet || !keyboard) return;
         Native.BringToFront(this);
         // So you can type a command straight away, unless a half-typed reply is waiting.
-        if (!_host.PanelVm.IsReplying) FocusCommandBox();
+        if (_host.PanelVm.Groups.SelectMany(g => g.Drawn).FirstOrDefault(c => c.IsReplying) is { } waiting)
+            Dispatcher.BeginInvoke(() => (Find(GroupList, waiting) as CardView)?.Box.TakeKeyboard(), System.Windows.Threading.DispatcherPriority.Loaded);
+        else FocusCommandBox();
     }
 
     /// <summary>
@@ -165,7 +169,7 @@ public partial class PanelWindow : Window
         if (!_leaving || _open) return;
         _leaving = false;
         Hide(); // So Windows gives the keyboard back to the program you were using.
-        _host.PanelVm.DrawFewer();
+        if (_host.AsWindow == null) _host.PanelVm.DrawFewer(); // Or the window would jump back to the top.
         _host.TidySoon();
         Dispatcher.BeginInvoke(Park, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
     }
@@ -249,7 +253,7 @@ public partial class PanelWindow : Window
         var choose = _asked;
         CloseAsk();
         choose?.Invoke(minutes);
-        if (_open && !_host.Quiet) FocusCommandBox();
+        if (IsInView && !_host.Quiet) FocusCommandBox();
     }
 
     private void AskCancelled(object sender, RoutedEventArgs e) { CloseAsk(); if (!_host.Quiet) FocusCommandBox(); }
@@ -284,7 +288,7 @@ public partial class PanelWindow : Window
 
     private void SendReply(CardVm card)
     {
-        if (_host.SendReply(card, CameFrom) && _open && !_host.Quiet) FocusCommandBox();
+        if (_host.SendReply(card, CameFrom) && IsInView && !_host.Quiet) FocusCommandBox();
     }
 
     private void ClearGroup(object sender, RoutedEventArgs e) => _host.Dismiss(Vm<GroupVm>(sender).Cards.Select(c => c.Notice).ToList());
@@ -292,10 +296,19 @@ public partial class PanelWindow : Window
     private void OpenSettings(object sender, RoutedEventArgs e) => _host.OpenSettings();
     private void Refresh(object sender, RoutedEventArgs e) => _ = _host.RefreshAsync();
     private void RefreshWithoutPhoneLink(object sender, RoutedEventArgs e) => _ = _host.RefreshAsync(closePhoneLink: true);
+    /// <summary>The history is shown in place of the cards.</summary>
+    internal bool IsSearching { get; private set; }
+
+    private void ShowSearch(bool on)
+    {
+        IsSearching = on;
+        (Listing.Visibility, Finding.Visibility) = on ? (Visibility.Collapsed, Visibility.Visible) : (Visibility.Visible, Visibility.Collapsed);
+    }
+
     private void OpenHistory(object sender, RoutedEventArgs e)
     {
-        if (_host.PanelVm.IsSearching) { EndSearch(); return; }
-        _host.PanelVm.IsSearching = true;
+        if (IsSearching) { EndSearch(); return; }
+        ShowSearch(true);
         ShowFound();
         if (!_host.Quiet) Dispatcher.BeginInvoke(() => SearchBox.Focus(), System.Windows.Threading.DispatcherPriority.Input);
     }
@@ -313,14 +326,14 @@ public partial class PanelWindow : Window
         FoundScroller.ScrollToTop();
     }
 
-    private void SearchChanged(object sender, TextChangedEventArgs e) { if (_host.PanelVm.IsSearching) ShowFound(); }
+    private void SearchChanged(object sender, TextChangedEventArgs e) { if (IsSearching) ShowFound(); }
     private void EndSearch(object sender, RoutedEventArgs e) => EndSearch();
     private void EndSearch() { CloseSearch(); FocusCommandBox(); }
 
     private void CloseSearch()
     {
-        if (!_host.PanelVm.IsSearching) return;
-        _host.PanelVm.IsSearching = false;
+        if (!IsSearching) return;
+        ShowSearch(false);
         SearchBox.Clear();
         FoundList.ItemsSource = null;
     }
@@ -344,7 +357,7 @@ public partial class PanelWindow : Window
 
     private void GoToTab(object sender, RoutedEventArgs e)
     {
-        if (_host.PanelVm.IsSearching) { CloseSearch(); UpdateLayout(); }
+        if (IsSearching) { CloseSearch(); UpdateLayout(); }
         var tab = Vm<TabVm>(sender);
         if (tab.Group.IsCollapsed) _host.SetCollapsed(tab.Group.App, false);
         _host.PanelVm.DrawUpTo(tab.Group, tab.Card);
@@ -386,7 +399,7 @@ public partial class PanelWindow : Window
     private void Scrolled(object sender, ScrollChangedEventArgs e)
     {
         if (e.OriginalSource != Scroller) return; // The boxes to type in report their own scrolling too.
-        if ((_open || Scroller.VerticalOffset == 0) && Scroller.ScrollableHeight - Scroller.VerticalOffset < Scroller.ViewportHeight && _host.PanelVm.DrawMore()) return;
+        if ((IsInView || Scroller.VerticalOffset == 0) && Scroller.ScrollableHeight - Scroller.VerticalOffset < Scroller.ViewportHeight && _host.PanelVm.DrawMore()) return;
         if (Themes.Now.Shape != Shape.Binder) return;
         var tabs = _host.PanelVm.Tabs;
         var atEnd = Scroller.ScrollableHeight > 0 && Scroller.VerticalOffset >= Scroller.ScrollableHeight - 1;

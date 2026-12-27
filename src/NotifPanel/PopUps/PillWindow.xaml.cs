@@ -130,7 +130,7 @@ public partial class PillWindow : PopUpWindow
     {
         var changed = status.Muted != _status.Muted || status.Waiting != _status.Waiting || note != _note;
         (_status, _note) = (status, note);
-        if (HasMoreToShow && !IsVisible && !Host.Panel.IsOpen) Appear();
+        if (HasMoreToShow && !IsVisible && !Host.IsLooking) Appear();
         if (changed) Refresh();
         HideIfDone();
     }

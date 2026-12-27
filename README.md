@@ -15,6 +15,7 @@ They come straight from the iPhone over Bluetooth. You don't need an app on the 
 ## What it does
 
 - **Shows iPhone and PC notifications together**, grouped by app or newest first. Click one to open its app, if your PC has it.
+- **Panel or window.** Open it beside the Start menu, or as an ordinary window you can move, resize and pin to the taskbar.
 - **Replies.** Answer iMessages and texts from the panel. For Instagram, it opens the chat with your reply filled in, and you press Enter.
 - **Mutes** everything, one person or one app, for as long as you like. It also has focus modes, quiet hours and rules.
 - **Lets the important things through**: people you mark as VIPs, and words such as "urgent".

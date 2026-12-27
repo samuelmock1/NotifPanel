@@ -186,7 +186,7 @@ public abstract class PopUpWindow : Window
         var now = (status.Muted.Length > 0, status.Muted.Length > 0 ? status.Waiting : 0, status.Problem);
         if (_told != null && _told != now && (now.Item1 || now.Problem.Length > 0)) _tellUntil = DateTime.Now.AddSeconds(Seconds + 2);
         _told = now;
-        var note = DateTime.Now >= _tellUntil || Host.Panel.IsOpen ? ""
+        var note = DateTime.Now >= _tellUntil || Host.IsLooking ? ""
             : status.Muted.Length > 0 ? $"Muted, {status.Muted}{(status.Waiting > 0 ? $"  ·  {status.Waiting} waiting" : "")}"
             : status.Problem.Length > 0 ? "▲  " + status.Problem : "";
         ShowStatus(status, note);

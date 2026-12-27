@@ -30,6 +30,7 @@ public partial class GeneralPage : StackPanel
         (Centre.IsChecked, Centre.IsEnabled) = (s.CentreWithStart, s.OpenWithStart);
         Clock.IsChecked = s.ReplaceClock;
         ClickAway.IsChecked = s.CloseOnClickAway;
+        AsWindow.IsChecked = s.OpensAsWindow;
         StartUp.IsChecked = s.StartWithWindows;
         ShowDemo();
         _ready = true;
@@ -48,6 +49,7 @@ public partial class GeneralPage : StackPanel
         (s.CentreWithStart, Centre.IsEnabled) = (Centre.IsChecked == true, s.OpenWithStart);
         s.ReplaceClock = Clock.IsChecked == true;
         s.CloseOnClickAway = ClickAway.IsChecked == true;
+        s.OpensAsWindow = AsWindow.IsChecked == true;
         s.StartWithWindows = StartUp.IsChecked == true;
         ShowDemo();
         _host.Apply();
@@ -55,6 +57,7 @@ public partial class GeneralPage : StackPanel
 
     private void ShowDemo() => DemoNow.Visibility = _host.Settings.Source == SourceKind.Demo ? Visibility.Visible : Visibility.Collapsed;
 
+    private void ShowWindow(object sender, RoutedEventArgs e) => _host.ShowWindow();
     private void OpenGuide(object sender, RoutedEventArgs e) => _host.OpenGuide();
 
     private void ShowCredits(object sender, RoutedEventArgs e)

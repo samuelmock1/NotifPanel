@@ -139,6 +139,6 @@ public partial class GlowWindow : PopUpWindow
         MuteLine.Height = ActualHeight * status.Share;
         ProblemLine.Visibility = status.Problem.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         _more = status.Muted.Length > 0 || status.Problem.Length > 0;
-        if (_more && !IsVisible && !Host.Panel.IsOpen) Appear(); else HideIfDone();
+        if (_more && !IsVisible && !Host.IsLooking) Appear(); else HideIfDone();
     }
 }

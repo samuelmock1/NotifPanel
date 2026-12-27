@@ -28,7 +28,7 @@ public partial class App : Application
 
         if (testData == null)
         {
-            // Only one copy at a time; starting it again just opens the panel of the first.
+            // Only one copy at a time; starting it again just opens the first.
             _single = new Mutex(true, "NotifPanel.Single", out var first);
             _wake = new EventWaitHandle(false, EventResetMode.AutoReset, "NotifPanel.Wake");
             if (!first)
@@ -38,7 +38,7 @@ public partial class App : Application
                 return;
             }
             ThreadPool.RegisterWaitForSingleObject(_wake,
-                (_, _) => Dispatcher.BeginInvoke(() => _host?.ShowPanel()), null, Timeout.Infinite, false);
+                (_, _) => Dispatcher.BeginInvoke(() => _host?.OpenByHand()), null, Timeout.Infinite, false);
         }
 
         // Keep running after an unexpected error, and note where it happened. The message itself is left out,
@@ -63,9 +63,9 @@ public partial class App : Application
         _host = new AppHost(folder, isTest: testData != null, quiet);
         _host.Start();
         if (snapshots != null) _ = Snapshots.RunAsync(_host, snapshots, int.TryParse(Option("--instagram"), out var part) ? part : null, e.Args.Contains("--themes"), e.Args.Contains("--popups"), e.Args.Contains("--readme"), int.TryParse(Option("--memory"), out var cards) ? cards : null);
-        // Started by hand: open the panel so there is something to see. Started by Windows: stay in the tray.
+        // Started by hand: open it so there is something to see. Started by Windows: stay in the tray.
         else if (_host.IsFirstTime) _host.OpenGuide();
-        else if (!e.Args.Contains(Autostart.Option)) _host.ShowPanel();
+        else if (!e.Args.Contains(Autostart.Option)) _host.OpenByHand();
     }
 
     protected override void OnExit(ExitEventArgs e)

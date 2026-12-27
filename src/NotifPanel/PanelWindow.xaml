@@ -42,7 +42,7 @@
     <local:ThemeBox x:Name="Root" Style="{DynamicResource PanelBox}" Margin="{StaticResource PanelMargin}">
         <Border.RenderTransform><TranslateTransform x:Name="Slide"/></Border.RenderTransform>
         <Grid>
-        <Border Background="{DynamicResource PanelPicture}" CornerRadius="{DynamicResource PanelCorner}" IsHitTestVisible="False"/>
+        <Border x:Name="PanelPicture" Background="{DynamicResource PanelPicture}" CornerRadius="{DynamicResource PanelCorner}" IsHitTestVisible="False"/>
         <DockPanel Margin="{DynamicResource PanelPadding}">
             <local:ThemeBox DockPanel.Dock="Top" Style="{DynamicResource HeaderBox}">
                 <DockPanel>
@@ -283,13 +283,15 @@
                 </ItemsControl>
             </ScrollViewer>
             <Grid>
+                <Grid x:Name="Listing">
                 <local:ThemeBox Style="{DynamicResource EmptyBox}" Visibility="{Binding IsEmpty, Converter={StaticResource ShowIf}}">
                     <TextBlock Style="{DynamicResource BodyText}" Text="No new notifications"/>
                 </local:ThemeBox>
-                <ScrollViewer x:Name="Scroller" Visibility="{Binding IsListing, Converter={StaticResource ShowIf}}" VerticalScrollBarVisibility="Auto" Focusable="False" Padding="0,0,8,0" ScrollChanged="Scrolled">
+                <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto" Focusable="False" Padding="0,0,8,0" ScrollChanged="Scrolled">
                     <ItemsControl x:Name="GroupList" ItemsSource="{Binding Groups}" Focusable="False"/>
                 </ScrollViewer>
-                <DockPanel Visibility="{Binding IsSearching, Converter={StaticResource ShowIf}}">
+                </Grid>
+                <DockPanel x:Name="Finding" Visibility="Collapsed">
                     <local:ThemeBox DockPanel.Dock="Top" Style="{DynamicResource MusicBox}" Margin="0,0,8,8">
                         <StackPanel>
                             <DockPanel>

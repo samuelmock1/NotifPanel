@@ -101,6 +101,21 @@ public class RuleTests
         Assert.Single(log.Entries);
     }
 
+    [Fact]
+    public void The_window_remembers_its_place_and_older_settings_open_it_as_a_window()
+    {
+        var path = Path.Combine(Directory.CreateTempSubdirectory().FullName, "settings.json");
+        File.WriteAllText(path, "{}");
+        var s = new JsonFile<AppSettings>(path).Load();
+        Assert.True(s.OpensAsWindow);
+        Assert.Null(s.WindowPlace);
+        (s.OpensAsWindow, s.WindowPlace) = (false, new Box(-1500, 40, -1080, 900));
+        new JsonFile<AppSettings>(path).Save(s);
+        s = new JsonFile<AppSettings>(path).Load();
+        Assert.False(s.OpensAsWindow);
+        Assert.Equal(new Box(-1500, 40, -1080, 900), s.WindowPlace);
+    }
+
     // Stands in for Windows' encryption.
     private static byte[] Flip(byte[] bytes) => bytes.Select(b => (byte)(b ^ 0x5A)).ToArray();
 

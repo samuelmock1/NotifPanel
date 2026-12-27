@@ -88,6 +88,10 @@ public sealed class AppSettings
     public bool CentreWithStart { get; set; } = true;
     /// <summary>Clicking the clock, and Windows+N, open the panel instead of Windows' own notifications.</summary>
     public bool ReplaceClock { get; set; } = true;
+    /// <summary>Starting the app by hand, or from the taskbar, opens it as a window rather than as the panel at the side.</summary>
+    public bool OpensAsWindow { get; set; } = true;
+    /// <summary>Where that window was last time.</summary>
+    public Box? WindowPlace { get; set; }
     public List<StartPlace> StartPlaces { get; set; } = [];
     /// <summary>Show what is playing.</summary>
     public bool Music { get; set; } = true;
