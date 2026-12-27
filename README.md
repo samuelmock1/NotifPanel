@@ -23,9 +23,11 @@ They come straight from the iPhone over Bluetooth. You don't need an app on the 
 - **Keeps a searchable history**, and lets you pin or snooze a message.
 - **Shows a message once**, even if the same app sends it to both your PC and your iPhone.
 - **Small extras**: music controls, a timer, iPhone battery, PC health (processor, graphics card, memory and disk), and, if you turn them on, clipboard history, weather and Google Calendar.
-- **Six themes**, and a studio for making your own. Pop-ups come in six styles, including ones made for games.
+- **Ten themes**, four of them drawn around an anime picture, and a studio for making your own. Pop-ups come in six styles, including ones made for games.
 
-![The six themes: Default, Rail, Islands, Bubbles, HUD and Binder](docs/themes.png)
+![Six themes: Default, Rail, Islands, Bubbles, HUD and Binder](docs/themes.png)
+
+![The four picture themes: Midnight Clocktower, Lotus Court, Wisteria Rain and Sakura Duel](docs/picture-themes.png)
 
 ![Four of the pop-up styles: banners, kill feed, drop pill and chat dock](docs/pop-ups.png)
 
@@ -93,6 +95,6 @@ The reasons behind the design are in [DECISIONS.md](DECISIONS.md).
 
 ## Licence
 
-[MIT](LICENSE), copyright 2026 Samuel Mock. The fonts and libraries have their own licences, listed in the app under **Settings, General, Credits and licences**.
+[MIT](LICENSE), copyright 2026 Samuel Mock. The fonts and libraries have their own licences, listed in the app under **Settings, General, Credits and licences**. The pictures in `src/NotifPanel/Art` are not covered by the MIT licence; their rights stay with the artists.
 
 NotifPanel isn't made or approved by Apple, Microsoft, Meta, Google, Discord or any other company whose app it shows. App names and icons belong to their owners.

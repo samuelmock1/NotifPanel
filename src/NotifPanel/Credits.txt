@@ -8,6 +8,7 @@ Ical.Net, by the ical-org maintainers and contributors: MIT licence
 NodaTime, by Jon Skeet: Apache License 2.0, https://www.apache.org/licenses/LICENSE-2.0
 .NET and WPF, by Microsoft and the .NET Foundation: MIT licence
 Weather: Open-Meteo.com, CC BY 4.0
+Pictures in the themes Midnight Clocktower, Lotus Court, Wisteria Rain and Sakura Duel: not covered by the MIT licence, their rights stay with the artists
 Fonts, all under the SIL Open Font License (the texts are at the end): Alegreya Sans, Atkinson Hyperlegible, Chakra Petch, Cinzel, Cormorant Garamond, IBM Plex Sans, Inter, JetBrains Mono, Manrope, Marcellus, Nunito, Shippori Mincho B1 (only its Latin letters), Space Grotesk
 
 The MIT licence:

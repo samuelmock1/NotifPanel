@@ -9,7 +9,7 @@
     <DockPanel>
         <!-- Rail: the time, then the icon on the line -->
         <Grid x:Name="RailGutter" DockPanel.Dock="Left" Width="74" Visibility="Collapsed">
-            <TextBlock Style="{DynamicResource SmallText}" FontSize="11" Text="{Binding RailTime}" Width="40" HorizontalAlignment="Left" Margin="0,11,0,0"
+            <TextBlock Style="{DynamicResource SmallText}" FontSize="10" Text="{Binding RailTime}" Width="44" HorizontalAlignment="Left" Margin="0,11,0,0"
                        TextAlignment="Right" TextWrapping="NoWrap"/>
             <Rectangle Style="{DynamicResource RailLine}"/>
             <local:ThemeBox x:Name="RailIcon" Style="{DynamicResource SmallAppIcon}" Width="20" Height="20" CornerRadius="10" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,9,6,0"/>

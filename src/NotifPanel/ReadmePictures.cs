@@ -31,6 +31,16 @@ internal static class ReadmePictures
             themes.Children.Add(Named(theme.Name, Shadowed(await PanelAsync(host, theme, 560, widgets: false)), new(16, 12, 16, 12)));
         Save(themes, Path.Combine(folder, "themes.png"));
 
+        // The four with a picture, tall enough to show all of it.
+        var pictured = Themes.Offered.Where(t => Theme.HasPicture(t.Shape)).ToList();
+        if (pictured.Count > 0)
+        {
+            var row = new WrapPanel { Width = pictured.Count * 432 };
+            foreach (var theme in pictured)
+                row.Children.Add(Named(theme.Name, Shadowed(await PanelAsync(host, theme, 1040, widgets: false)), new(16, 12, 16, 12)));
+            Save(row, Path.Combine(folder, "picture-themes.png"));
+        }
+
         var styles = new Grid { ColumnDefinitions = { new() { Width = GridLength.Auto }, new() { Width = GridLength.Auto } }, RowDefinitions = { new(), new() } };
         var n = 0;
         foreach (var (style, name) in new[] { (PopUpStyle.Banners, "Banners"), (PopUpStyle.KillFeed, "Kill feed"), (PopUpStyle.Pill, "Drop pill"), (PopUpStyle.Dock, "Chat dock") })
