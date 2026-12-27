@@ -62,7 +62,7 @@ NotifPanel has no server, no account and no tracking. Your notifications are nev
 
 **What it saves on your PC:**
 - The last 1,000 notifications, encrypted for your Windows account. You can turn this off, which deletes them.
-- The notifications your rules and focus modes hid. This list is not encrypted. You can clear it or limit its length.
+- The notifications your rules and focus modes hid. Also encrypted. You can clear this list, limit its length or stop saving it.
 
 ## If something doesn't work
 

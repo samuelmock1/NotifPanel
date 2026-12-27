@@ -59,7 +59,7 @@ public sealed class AppHost : IDisposable
         IsFirstTime = !File.Exists(Path.Combine(folder, "settings.json"));
         Settings = _settingsFile.Load();
         FocusMode.AddMissing(Settings.Modes);
-        Hidden = new HiddenLog(Settings, new JsonFile<HiddenData>(Path.Combine(folder, "hidden.json")));
+        Hidden = new HiddenLog(Settings, HiddenFile(folder));
         Center = new NoticeCenter(Settings, new JsonFile<AppState>(Path.Combine(folder, "state.json")), Hidden, historyFile: HistoryFile(folder));
         Mute = new MuteTimer(Settings);
         TimedMutes = new TimedMutes(Settings);
@@ -137,10 +137,13 @@ public sealed class AppHost : IDisposable
         Banners.Pop(new() { Key = "try-" + Guid.NewGuid().ToString("N"), SourceApp = NoticeParser.Own, App = app, Title = title, Text = text, Time = DateTimeOffset.Now, IsDemo = true });
     }
 
-    /// <summary>Encrypted by Windows, so only this Windows account can read it.</summary>
-    internal static JsonFile<HistoryData> HistoryFile(string folder) => new(Path.Combine(folder, "history.dat"),
-        bytes => ProtectedData.Protect(bytes, null, DataProtectionScope.CurrentUser),
-        bytes => ProtectedData.Unprotect(bytes, null, DataProtectionScope.CurrentUser));
+    // Encrypted by Windows, so only this Windows account can read them.
+    internal static JsonFile<HistoryData> HistoryFile(string folder) => new(Path.Combine(folder, "history.dat"), Lock, Unlock);
+    /// <summary>Version 1.0 kept this list readable, in hidden.json.</summary>
+    internal static JsonFile<HiddenData> HiddenFile(string folder) => new(Path.Combine(folder, "hidden.dat"), Lock, Unlock, Path.Combine(folder, "hidden.json"));
+
+    private static byte[] Lock(byte[] bytes) => ProtectedData.Protect(bytes, null, DataProtectionScope.CurrentUser);
+    private static byte[] Unlock(byte[] bytes) => ProtectedData.Unprotect(bytes, null, DataProtectionScope.CurrentUser);
 
     private int _ticks;
     private long _tidyAt = Environment.TickCount64 + 30_000, _tidied;

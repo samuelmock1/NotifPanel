@@ -4,7 +4,7 @@
 cd "$(dirname "$0")" || exit 1
 out=${1:?folder}
 dotnet build NotifPanel.sln -v q -nologo -clp:NoSummary || exit 1
-mkdir -p "$out"; rm -f "$out"/*.png "$out"/log.txt "$out"/data/*.json "$out"/chat?/data/*.json "$out"/data/errors.log "$out"/*/data/errors.log
+mkdir -p "$out"; rm -f "$out"/*.png "$out"/log.txt "$out"/data/hidden.dat "$out"/*/data/hidden.dat "$out"/data/*.json "$out"/chat?/data/*.json "$out"/data/errors.log "$out"/*/data/errors.log
 dotnet test tests/NotifPanel.Tests --no-build --nologo -v q & t=$!
 app=src/NotifPanel/bin/Debug/net10.0-windows10.0.19041.0/NotifPanel.exe
 for i in 0 1 2; do

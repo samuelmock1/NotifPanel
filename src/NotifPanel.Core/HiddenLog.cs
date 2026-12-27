@@ -11,7 +11,7 @@ public sealed class HiddenEntry
     public string RuleId { get; set; } = "";
 }
 
-/// <summary>The contents of hidden.json, which holds the text of hidden notifications.</summary>
+/// <summary>The contents of hidden.dat (encrypted), which holds the text of hidden notifications.</summary>
 public sealed class HiddenData
 {
     /// <summary>Anything older was cleared by the user and mustn't come back.</summary>

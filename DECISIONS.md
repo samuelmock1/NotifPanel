@@ -50,7 +50,7 @@ the app ignores it. Limit: the backup method can't see keys while a program runn
 - "Mute this sender" fills in that person, everywhere. "Mute this chat" fills in that exact title, in that app.
   Both open the rule editor first, which shows what the rule would match now, so a wrong guess can be fixed.
 - Rules only hide; they apply in every mode and win over a mode's "let through" lists.
-- The hidden list (hidden.json) is the only file with notification text. It keeps 200 entries unless changed.
+- The hidden list (hidden.dat, encrypted like the history, see 56) keeps 200 entries unless changed.
 - "Show details" on a card shows each line exactly as Windows gave it, to learn Phone Link's format.
 
 ## 8. Automatic checks stay out of the way
@@ -336,3 +336,8 @@ Compact cards and pop-ups now show the time as well.
 - Memory is given back to Windows about 10 seconds after the panel or Settings closes, at most once a minute, and only while nothing is showing. It takes about a tenth of a second.
 - Tried and not used: .NET's own memory-saving settings. One changed nothing, the other used more.
 - What's left is mostly fixed: about 47 MB arrives with the first cards, probably the colour emoji font (not proven).
+
+## 56. The hidden list is encrypted too (version 1.0.1)
+- Version 1.0 kept the text of hidden notifications readable in `hidden.json`. It is now in `hidden.dat`, encrypted for the Windows account like the history.
+- At the first start the old list is saved encrypted, and only then is the readable copy deleted. If the old file is in use, it tries again at the next start.
+- This doesn't protect against a program running in the same Windows account. Nothing the app can do on its own would.

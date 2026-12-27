@@ -101,6 +101,52 @@ public class RuleTests
         Assert.Single(log.Entries);
     }
 
+    // Stands in for Windows' encryption.
+    private static byte[] Flip(byte[] bytes) => bytes.Select(b => (byte)(b ^ 0x5A)).ToArray();
+
+    [Fact]
+    public void A_readable_hidden_list_from_version_1_0_is_encrypted_and_the_readable_copies_go()
+    {
+        var folder = Directory.CreateTempSubdirectory().FullName;
+        string old = Path.Combine(folder, "hidden.json"), now = Path.Combine(folder, "hidden.dat");
+        var s = new AppSettings { Rules = [new() { Value = "Jake" }] };
+        var clock = new TestClock();
+        var before = new HiddenLog(s, new(old), clock);
+        before.Clear();
+        new NoticeCenter(s, null, before).Add(Direct with { Text = "private words", Time = clock.Now.AddMinutes(1) });
+        File.Copy(old, old + ".broken");
+        Assert.Contains("private words", File.ReadAllText(old));
+
+        HiddenLog Open() => new(s, new(now, Flip, Flip, old), clock);
+        var after = Open();
+        Assert.Equal("private words", Assert.Single(after.Entries).Text);
+        Assert.Equal([now], Directory.GetFiles(folder));
+        Assert.DoesNotContain("private words", File.ReadAllText(now));
+        Assert.Equal("private words", Assert.Single(Open().Entries).Text);
+
+        // What was cleared before the change stays cleared.
+        new NoticeCenter(s, null, after).Add(Direct with { Key = "older", Time = clock.Now.AddMinutes(-1) });
+        Assert.Single(after.Entries);
+
+        // A leftover readable copy never replaces the encrypted list.
+        File.WriteAllText(old, "{}");
+        Assert.Single(Open().Entries);
+        Assert.False(File.Exists(old));
+    }
+
+    [Fact]
+    public void A_damaged_or_locked_readable_list_does_not_stop_the_app()
+    {
+        var folder = Directory.CreateTempSubdirectory().FullName;
+        string old = Path.Combine(folder, "hidden.json"), now = Path.Combine(folder, "hidden.dat");
+        HiddenData Open() => new JsonFile<HiddenData>(now, Flip, Flip, old).Load();
+        File.WriteAllText(old, "{ \"entries\": [ { \"text\": \"private wor");
+        using (File.Open(old, FileMode.Open, FileAccess.Read, FileShare.None)) Assert.Empty(Open().Entries);
+        Assert.True(File.Exists(old)); // Tried again at the next start.
+        Assert.Empty(Open().Entries);
+        Assert.Empty(Directory.GetFiles(folder));
+    }
+
     [Fact]
     public void Chat_muting_is_only_offered_when_the_chat_is_known()
     {

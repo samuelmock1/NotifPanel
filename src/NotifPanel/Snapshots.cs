@@ -237,6 +237,11 @@ internal static class Snapshots
             historyFile.Save(new HistoryData { Notices = [wrong] });
             var onDisk = File.ReadAllBytes(Path.Combine(folder, "history-test", "history.dat"));
             Log.WriteLine($"History file: reads back {historyFile.Load().Notices.Single().Text == wrong.Text}, encrypted {!System.Text.Encoding.UTF8.GetString(onDisk).Contains(wrong.App)}, demo ones not saved {!File.Exists(Path.Combine(host.DataFolder, "history.dat"))}");
+            var (oldList, newList) = (Path.Combine(folder, "history-test", "hidden.json"), Path.Combine(folder, "history-test", "hidden.dat"));
+            File.Delete(newList);
+            new JsonFile<HiddenData>(oldList).Save(new HiddenData { Entries = [new() { Text = "readable words" }] });
+            var sameList = AppHost.HiddenFile(Path.Combine(folder, "history-test")).Load().Entries.Single().Text == "readable words";
+            Log.WriteLine($"Hidden list: old one moved over {sameList}, encrypted {!System.Text.Encoding.UTF8.GetString(File.ReadAllBytes(newList)).Contains("readable")}, readable copy gone {!File.Exists(oldList)}");
             (host.Settings.QuietHours, host.Settings.QuietFrom, host.Settings.QuietTo) = (true, TimeOnly.FromDateTime(DateTime.Now.AddHours(-1)), TimeOnly.FromDateTime(DateTime.Now.AddHours(1)));
             host.Apply();
             host.ShowPanel();
